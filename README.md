@@ -1,4 +1,4 @@
-# tongji-proClass-AAR · Project 2：青龙人形机器人 MPC/WBC
+# Tongji-ProjectClass · Project 2：青龙人形机器人 MPC/WBC
 
 当前为 **`project2` 分支**，项目目录为 `Pro2/`。机械臂画家项目位于
 [`project1` 分支](https://github.com/Xlovlhj/tongji-proClass-AAR/tree/project1) 的 `Pro1/`。
