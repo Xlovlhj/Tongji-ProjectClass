@@ -1,4 +1,4 @@
-# tongji-proClass-AAR · Project 1：机械臂画家
+# Tongji-Projectclass · Project 1：机械臂画家
 
 当前为 **`project1` 分支**，项目目录为 `Pro1/`。青龙人形机器人 MPC/WBC 项目请切换到 [`project2` 分支](https://github.com/Xlovlhj/tongji-proClass-AAR/tree/project2)。
 
