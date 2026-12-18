@@ -1,61 +1,159 @@
-# Tongji-ProjectClass · Project 2：青龙人形机器人 MPC/WBC
+# UR 装药与四足机器人病房配送
 
-当前为 **`project2` 分支**，项目目录为 `Pro2/`。机械臂画家项目位于
-[`project1` 分支](https://github.com/Xlovlhj/tongji-proClass-AAR/tree/project1) 的 `Pro1/`。
+　　D 组病房配送仿真 · `project3` 分支
 
-本项目将 OpenLoong 的 C++ MPC、WBC、步态规划与关节控制接入 Isaac Sim，并按 L0、L1、L2、L3、L4 保存复现、源码分析、参数实验、理论联系和拓展验证。
+　　[课堂汇报 PPT](output/presentation/20261216/D组_从药房到病床.pptx) · [PDF 预览](output/presentation/20261216/D组_从药房到病床.pdf) · [SVG 图源](output/presentation/20261216/框架图与图表.zip)　放映时点击第 7、12、15、16 页的视频画面，依次查看装药、建图、四足行走和封路停车。
 
-## 成果展示
+　　UR5e 从药台抓起指定药瓶，转动腕部相机寻找 Go1 背筐，把瓶子放进防倒座。夹爪退开、相机确认装药无误后，Go1 从空白地图开始，用 360° 模拟激光雷达边走边建图，在线更新 A* 路线，绕过隔墙和护理推车，进入指定病房并停到床前。
 
-[![青龙机器人项目演示](Pro2/output/final/assets/演示视频封面.png)](Pro2/output/final/assets/项目验收演示_L0_L2_L4.mp4)
+　　[查看激光扫描和 A* 改道](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam.mp4) · [封路停车回放](output/delivery/20261216T075039_606768Z_blocked_blue_BED_02_101/slam.mp4) · [2 号病房全程录像](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/delivery.mp4) · [1 号病房全程录像](output/delivery/20261216T074928_883607Z_normal_red_BED_01_4601/delivery.mp4) · [腕部相机安装位置](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/wrist_mount.jpg) · [药筐定位画面](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/tray_wrist.png) · [三种药瓶](output/bottles/20261216T070823_672853Z_rgbd/lineup.png) · [实验日志](logs/lab_journal/r2026-12-16_d-lidar-slam-astar.md)
 
-点击上图打开 **132 秒验收演示视频**，包含基础行走、参数与侧推对照、路径跟踪、四种地形同屏行走和跳跃。
+## 从项目根目录启动
 
-- [正式汇报 PPT（15 页，内嵌视频）](Pro2/output/final/青龙MPC_项目汇报_15页.pptx)
-- [同版 PDF](Pro2/output/final/青龙MPC_项目汇报_15页.pdf)
-- [逐页讲稿与证据来源](Pro2/output/final/逐页讲稿与证据来源.md)
-- [项目要求与 PPT 页码对应](Pro2/output/final/验收要求与PPT对应.md)
-- [工程与参数改动清单](Pro2/output/final/工程与参数改动清单.md)
-
-## L0–L4 阶段报告
-
-| 阶段 | 内容 | 报告 |
-| --- | --- | --- |
-| L0 | 环境、示例复现、基础运行与输入权重实验 | [L0 验收报告](Pro2/output/L0/L0验收报告.md) |
-| L1 | MPC/WBC 闭环结构与源码定位 | [L1 源码分析报告](Pro2/output/L1/L1源码分析报告.md) |
-| L2 | 速度权重、预测时域、抬腿高度与侧向扰动实验 | [L2 验收报告](Pro2/output/L2/L2验收报告.md) |
-| L3 | LQR、iLQR、MPC 与凸优化的理论联系 | [L3 理论联系报告](Pro2/output/L3/L3理论联系报告.md) |
-| L4 | 模型适配、路径跟踪、地形与跳跃、MPC 对比、力矩分解 | [L4 验收报告](Pro2/output/L4/L4验收报告.md) |
-
-各阶段的原始 CSV、配置、结构化指标、图片与录像保存在对应 `Pro2/output/L0/` 至 `L4/` 中，每次实验使用独立子目录。正式运行、调试运行和失稳工况的区别以报告说明为准。
-
-## 运行
-
-准备 Linux、NVIDIA GPU、Isaac Sim 6.0.1，以及 CMake 和 C++17 编译器。在仓库根目录执行：
-
-```bash
-python3 Pro2/run_isaac.py --check-env
-python3 Pro2/run_isaac.py --show-config --mode walk
-python3 Pro2/run_isaac.py --mode walk --duration 20 --vx 0.2
+```text
+python3 scripts/run_delivery.py --target blue --bed BED_02 --seed 101 --view
+python3 scripts/run_delivery.py --target red --bed BED_01 --seed 4601 --video
+python3 scripts/run_delivery.py --target green --bed BED_01 --seed 4605
 ```
 
-启动器负责寻找 Isaac 安装与编译控制库；Isaac Sim 本身需要提前安装。完整环境、参数、实验命令与输入输出说明见 [Pro2/README.md](Pro2/README.md)。
+　　第一条打开 MuJoCo 实时窗口，交接后左下角显示激光扫描和实时建图，右下角显示筐内情况。第二条离屏录制配送全过程 delivery.mp4 和建图录像 slam.mp4。第三条只保存关键帧和数据。可以同时使用 `--view --video`。省略的参数取自[默认订单](config/ward.json)，也可通过 `--config` 指定其他 JSON。桌面模式允许交互，人工干预计为未知。自动验收使用离屏模式。
 
-青龙模型和实际使用的 OpenLoong 修改源码已包含在本分支；L4 的 Unitree H1 拓展使用外部 USD 模型，需要按 [机器人模型规格](Pro2/robots/README.md) 单独准备资产。
+　　现场配置为 Ubuntu 22.04.5、Python 3.13.12、MuJoCo 3.17.0、NumPy 2.5.5 和 OpenCV 无窗口版 5.1.0.95。入口自行切换到移动硬盘内的环境。模型可离线加载。[依赖清单](requirements.txt) · [机器人来源和许可证](robots/README.md) · [瓶子来源和物理尺寸](scene/bottles/README.md)
 
-## 目录
+## 核对仿真里实际用了什么
 
-| 路径 | 内容 |
+| 对象 | 来源与项目改动 |
 | --- | --- |
-| `Pro2/run_isaac.py` | 青龙仿真的 Python 启动入口 |
-| `Pro2/isaac/` | Isaac 适配、场景、状态与控制接口、原生桥接和测试 |
-| `Pro2/OpenLoong-Dyn-Control/` | 上游工程、模型、依赖及本项目修改后的 C++ 源码 |
-| `Pro2/experiments/` | 可复用的实验配置 |
-| `Pro2/control/` | 控制算法与数学对照 |
-| `Pro2/tools/` | 实验分析、作图、报告检查工具 |
-| `Pro2/output/L0/` 至 `Pro2/output/L4/` | 分阶段实验与报告成果 |
-| `Pro2/output/final/` | 一套 15 页正式汇报、视频、讲稿及验证记录 |
+| UR5e、Robotiq 2F-85、Unitree Go1 | Google DeepMind 的 MuJoCo Menagerie。取上游 XML、网格、关节、惯量和驱动器，在内存中装配。Go1 足垫接触参数按平地载重调整。 |
+| 片剂瓶、糖浆瓶、滴眼液瓶 | Mint 的三份 CC0 GLB。保留网格和贴图，调整尺寸，增加 A/B/C 教学标签和红、绿、蓝封签。碰撞按瓶身和瓶颈分别近似成圆柱。 |
+| 背筐、瓶座、四角标记、腕部镜头和支架 | [项目装配程序](scripts/dispensary.py)。背筐刚性安装在躯干，瓶子有独立自由关节，靠指垫接触夹持，松爪后由底板和瓶座承托。 |
+| 取药房、两间独立病房、走廊、推车和病床 | [医院场景](scripts/hospital.py)按 16 × 10 米范围搭建。三处 1.6 米门洞，两道错开的长隔墙形成 S 弯，两辆车停在由种子决定的位置。 |
+| 地图和步态 | [激光 SLAM](scripts/laser_slam.py)在行走中估计机身位置和朝向，[在线 A*](scripts/scan_planner.py)用激光建立的 5 厘米栅格选路，[Go1 控制器](scripts/go1.py)通过 12 个腿部关节执行对角步态。图中黄色是规划路线，青色是采样轨迹。[2 号床路线](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/route.png) · [1 号床路线](output/delivery/20261216T074928_883607Z_normal_red_BED_01_4601/route.png) |
 
-缓存、编译产物、日志、依赖本机缓存的 USD 场景、录像逐帧图片和视频合成中间文件不随仓库发布。已发布的代码、数据、图片、视频与 PPT 使用普通 Git 保存。
+　　[项目书第 4.4 节](6945340.pdf#page=5)采用宇树的表述，表 1 另列 Spot。本版按组内方案选用 Go1。四足步态控制由本组实现，使用单腿逆运动学、关节反馈和足地接触，未调用预训练策略。模型资源与步态控制可以分开核对。
 
-上游版本与修改文件见 [UPSTREAM.md](Pro2/OpenLoong-Dyn-Control/UPSTREAM.md)，许可证及第三方声明保留在原目录。
+## 如何观看激光建图
+
+　　[默认订单](config/ward.json)使用 `slam`。在移动盘内通过 Python、MuJoCo、NumPy 和 OpenCV 运行，无 ROS 依赖。只录制建图过程可在项目根目录运行下面第一条。第二条让机器人实际遇上封路，第三条复现前一版已知地图对照。封路测试会按配送失败返回 1。
+
+```text
+python3 scripts/run_delivery.py --slam-video
+python3 scripts/run_delivery.py --scenario blocked --slam-video
+python3 scripts/run_delivery.py --navigation known --view
+```
+
+　　[首帧](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam_first.png)只有当前可见的墙和门。[走廊中段](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam_corridor.png)可见绕过第一道墙后出现的新通道。[到站地图](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam_final.png)保留没看过的区域。深蓝为未知，灰蓝为空闲，白色为障碍，浅蓝为激光束，红点为回波，粉圈为目标，绿色为定位轨迹。黄色虚线为未知区的暂定路径，实线为在已观测区域内的路径。尚未到达的路段会随新扫描改变。
+
+　　雷达按 10 Hz 发射 360 束水平射线，最远 6 米。局部速度和陀螺仪读数用于推算运动，点到线 ICP 将当前扫描对齐到已积累的点图，修正里程漂移。[建图与重规划](scripts/slam_navigation.py)从全未知状态开始，用每条射线首个回波更新占据格，沿途标空闲。新观测挡住剩余路径时重新运行 A*。规划会考虑未知区的额外代价，执行前检查最近 55 厘米是否已观测。无路或失去定位时停止，不切换到已知地图。
+
+　　初始位置取交接位标称值，床前停靠点事先给定。医院布局只用于生成物理环境、评测和已知地图对照。激光模拟仅检测医院实体碰撞几何，采用水平扫描面。这个增量式二维 SLAM 没有回环优化或全局重定位。它在仿真中使用带噪声的机身局部速度计，尚未验证真实四足的腿部里程计。
+
+　　每轮的 [slam_scans.npz](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam_scans.npz) 保存量程、命中、射线角度、估计位姿、纯里程轨迹、各帧待走路线和最终格网。`trajectory.csv` 中 `control_x_m`、`control_y_m`、`control_yaw_rad` 是控制器的输入。前面的 `x_m`、`y_m`、`yaw_rad` 是评测真值。`result.json` 的 `slam.plans` 记录每一次规划，`planned_xy_m` 将各次更新前走过的参考路段和最后一次规划拼接，`route.png` 是事后在完整场景上核对的俯视图。
+
+## 怎样确定抓取点和放药点
+
+1. [药台相机](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/pickup_detection.png)看瓶盖上的彩色封签，同时检查形状、直径、深度和瓶高。[药瓶识别](scripts/bottles.py)将像素反投影到三维，根据已知夹持带高度给出抓取点。识别目标是教学瓶的类别，瓶身文字只作展示。
+2. Go1 四足着地并连续停稳 0.40 秒后，[交接位固定相机](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/tray_initial.png)读取四角的 ArUco 码。夹爪试抬后[再拍一次](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/tray_recheck.png)，两次观测一致才向筐上方移动。
+3. [腕部相机](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/tray_wrist.png)固定在夹爪基座一侧。夹着瓶子从上方拍摄，由[视觉定位](scripts/tray_vision.py)结合多个码的角点、深度、相机标定及机械臂正运动学求出筐底中心和法向。[放药程序](scripts/visual_loading.py)以这次腕部测量生成最终下放目标，指尖中心比瓶子的夹持高度额外抬高 10 毫米，松爪落座。两次定位相差超过 5 毫米或 3°、有效码少于两个、几何校验失败都会中止。
+4. [随筐相机](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/basket_final.png)只在筐内局部坐标系复核药品和落座情况。机械臂已让开、连续多帧通过后，[交接状态机](scripts/handoff.py)才下发一个床位目标。Go1 在交接期间需保持静止，机械臂按测得的目标执行下放。
+
+　　[抓取控制](scripts/arm_control.py)在闭合 0.65 秒后读取 MuJoCo 接触，左右各至少一块指垫接触同一药瓶，单个接触的法向力须大于 0.005 N。试抬目标 60 毫米，等待 0.22 秒后确认夹爪中心相对视觉抓取点升高至少 40 毫米且仍有双侧接触。松爪前再检查一次。控制器用仿真接触对象编号排除同时夹到多个瓶子，不能据此判断药品类别。独立评分还要检查订单瓶实际抬升，随筐相机负责放行前验货。[蓝瓶试抬图](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/verify_lift.jpg) · [故意装错药后的验货图](output/delivery/20261216T075038_845234Z_faults/20261216T075038_845234Z_faults_05_wrong-box_101/basket_final.png)
+
+　　抓放控制不读取筐的世界坐标。装药前的停靠判定使用机身仿真状态。默认导航只用估计位姿跟踪路线。[独立验收器](scripts/delivery_evaluation.py)会用仿真真值记录定位误差、碰撞和药瓶相对筐的位置，并在出现物理故障时终止试验。每个物理步为 2 毫秒，到床时需在半径 22 厘米内连续 0.75 秒满足线速度 ≤ 0.04 m/s、角速度 ≤ 0.10 rad/s、机身倾角 ≤ 10° 和瓶底着座。上述阈值由本组设定。
+
+## 查看原始观测与复现实验
+
+　　每轮输出在 `output/delivery/<运行编号>/`。先看[本轮结果](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/result.json)的 `tray_views` 和 `arm.stages`，再对照 `tray_initial`、`tray_recheck`、`tray_wrist` 三组文件。每组的 `_rgb.png` 是原始图，`_depth_m.npy` 是单位为米的深度，`.png` 是标注图。故障发生前已有的观测也会保存。交接通过后才写 `navigation_goal.json`，行走时记录 `trajectory.csv`。到床可看[床边仿真画面](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/bedside.jpg)和[随筐画面](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/basket_arrival.png)。
+
+```text
+python3 scripts/test_delivery.py --record output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/result.json
+python3 scripts/test_tray_vision.py --record
+python3 scripts/test_bottles.py --record
+python3 scripts/run_handoff.py --target blue --seed 101 --scenario wrist-covered --view
+python3 scripts/check_handoff.py
+python3 scripts/check_delivery.py --jobs 4
+python3 scripts/check_delivery.py --faults --jobs 2
+python3 project_env.py run -m unittest discover -s scripts
+```
+
+　　第一条重算药筐位姿与下放命令，再逐帧重建激光格网，核对 A* 路线、控制所用位姿和速度命令。第二条固定机身、改变筐的安装位置或遮挡标记。第三条检查药品识别。第四条遮住腕部镜头，观察机械臂如何停止。只看取药和交接可用 `run_handoff.py`，正常交接结束于 `RELEASED`，故障验收以正确拒绝为通过。[14 项交接检查](output/handoff/20261216T071840_225001Z_acceptance/summary.json)
+
+　　完整配送使用[预先固定的十轮订单](config/delivery_trials.json)。不指定 `--jobs` 时按顺序跑。批次保留[逐轮数据](output/delivery/20261216T074927_148537Z_acceptance/trials.csv)、[汇总](output/delivery/20261216T074927_148537Z_acceptance/summary.json)和[耗时图](output/delivery/20261216T074927_148537Z_acceptance/times.png)。[八个故障用例](output/delivery/20261216T075038_845234Z_faults/summary.json)独立计数。单独执行 `run_delivery.py --scenario 故障名` 时，未配送成功返回 1，批量故障测试按是否正确拦截计分。
+
+| 故障名 | 预期结果 |
+| --- | --- |
+| `markers-hidden` | 固定相机看不到标记，停止取药 |
+| `wrist-covered` | 腕部相机被遮住，在松爪前停止 |
+| `wrong-box` | 故意装入另一种药瓶，随筐相机报告 `wrong_box`，禁止出发 |
+| `blocked` | 探索后发现走廊被隔板封死，报告 `NO_PATH` 并制动 |
+| `lidar-off` | 导航第 4 秒切断激光，连续丢失 5 帧后报告 `LOCALIZATION_LOST`，停车 |
+| `collision` | 忽略转弯指令，检测到撞墙，`COLLISION` |
+| `drop` | 对药瓶施加短时外力，检测到失去约束，`CARGO_LOST` |
+| `wrong-bed` | 停稳在另一张床前，`WRONG_BED` |
+
+　　交接单测另支持 `empty`、`on-rim`、`arm-in-way`、`not-docked` 和 `dock-lost`。可运行 `python3 scripts/test_go1.py` 单独验证提前放好药瓶时的行走。该测试不包含机械臂装药。
+
+## 历史对照实验　色块药盒与固定筐
+
+　　以下入口保留早期模块 1、2 的回归测试，使用旧药盒和固定筐。查看带腕部相机和真实瓶型的当前演示请用页首的 `run_delivery.py`。
+
+　　在项目根目录任选目标 `red`、`green`、`blue`。下面这条命令打开 MuJoCo 窗口，按本轮相机观测控制 UR5e，结束时自动保存结果。固定整数种子可复现三盒的初始位置与朝向。
+
+```text
+python3 scripts/run_pick_place.py --target blue --seed 101 --view
+```
+
+　　单独验收视觉时运行第一条，打开本轮目录中的 `camera.png`、`detected.png`，对照原图、三类轮廓、目标中心和白色夹持方向线。第二条在无窗口模式下执行完整抓放并保存 `pick_place.mp4`。终端会打印每个动作和结果文件的绝对路径。
+
+```text
+python3 scripts/run_pick_place.py --target green --seed 7 --vision-only
+python3 scripts/run_pick_place.py --target red --seed 42 --video
+```
+
+　　每次从头复位，在 `output/pick_place/<运行编号>_<颜色>_<种子>/` 新建记录。视觉从固定相机 RGB 中解析三个等高盒顶的色标，保存世界系、UR 基座系的抓取点（米）和闭合方向（弧度）。本工位允许的平面中心误差为 5 mm，闭合轴按 180° 对称比较，允许误差为 8°。相机标定使用仿真相机的内外参和已知盒顶高度。视觉观测失败即停止发抓取指令。
+
+　　`result.json` 中的 `arm.stages` 给出夹爪接近、闭合、试抬、装筐、撤臂各阶段的结果。`physical_evaluation_only` 单独检查双侧指垫接触时目标上升至少 30 mm，释放后整盒在筐内、接触筐底并连续静止至少 0.4 秒。成功时终端显示“通过”，退出码为 0，失败则保留当时的记录。夹持和运输由 MuJoCo 接触动力学完成。模拟器的药盒真值用于试抬、放置的结果检查以及误差统计。两模块验收使用工位固定筐。窗口模式需要桌面会话，无窗口模式需要可用的 EGL 离屏渲染。
+
+　　组内实现了同场装配、图像检测与投影、动作顺序、关节控制、接触验证及独立验收。机械臂逆解参考了 mjctrl 的阻尼雅可比算法，原例及许可证已保留在本盘。[视觉代码](scripts/perception.py) · [控制代码](scripts/arm_control.py) · [参考算法和许可证](scripts/third_party/mjctrl/LICENSE)
+
+　　要复验全部颜色和失败分支，可运行下面的命令。第一条使用 11 个布局检验三色定位，并检验缺失、同色双目标和遮挡。第二条在 5 个布局上分别抓三种颜色，汇总 15 次实抓的逐轮数据到 `trials.csv`。可用 `--seeds 11 19 127` 替换第二条的默认布局。第三条检查抓空、不可达和撞台时能否正确停止。批量验收使用无窗口模式并记录零人工干预。可交互的桌面演示将干预次数记为未知。
+
+```text
+python3 scripts/test_perception.py
+python3 scripts/check_pick_place.py
+python3 scripts/test_arm_control.py
+```
+
+## 验证当前环境
+
+　　在项目根目录运行下面的命令。它会推进药盒自由落体，分别驱动机械臂与夹爪，拍摄两个位置的药盒并标出识别结果，最后短暂显示药台窗口并自动关闭。
+
+```text
+python3 project_env.py check --models --window
+```
+
+　　没有桌面会话时可以只做模型和离屏相机检查。每次运行都会复位场景，在 `experiments/environment_check/` 下新建带时间戳的目录，并在终端打印结果文件的位置。成功时 `result.json` 中的 `passed` 为 `true`，同目录保存原图和标注图。
+
+```text
+python3 project_env.py check --models
+```
+
+## 在桌面查看机械臂
+
+　　下列命令打开 UR5e 的交互窗口，可旋转视角并查看关节。要查看夹爪，将场景路径换成 `robots/robotiq_2f85/scene.xml`。
+
+```text
+python3 project_env.py run -m mujoco.viewer --mjcf=robots/universal_robots_ur5e/scene.xml
+```
+
+## 重建与路径
+
+　　首次配置或重建时使用已验证的 Python 3.13 基础解释器。本机默认的 `python3` 来自已有的 Miniconda 3.13.12。下面的命令在盘内创建或补齐 `.venv/`，按锁定清单安装依赖并检查兼容性。项目包位于盘内，基础解释器和图形驱动由主机提供。换机或移动挂载点后，若基础解释器路径发生变化，需在新位置重建虚拟环境。
+
+```text
+python3 project_env.py setup
+```
+
+　　通过 `project_env.py run` 运行项目代码时，入口会使用盘内解释器，将 pip 和图形缓存指向 `.cache/`、临时目录指向 `.tmp/`。路径按入口文件定位，适用于当前带中文的挂载路径。模型和测试场景分别位于 `robots/` 和 `scene/`。再次运行验证即从设置的初始姿态开始。[项目路径约定](AGENTS.md)
+
+　　环境检查保留独立模型与单红盒的历史基线。模块 1、2 使用装配后的工位入口。Yhand Mini 的配套工具按到货主控确定。[实验日志目录](logs/lab_journal/README.md)

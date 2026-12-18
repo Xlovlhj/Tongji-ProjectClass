@@ -1,0 +1,95 @@
+{
+  "output": "experiments/environment_check/20261211T060513_101591Z",
+  "started_utc": "20261211T060513_101591Z",
+  "scene": "scene/environment_check.xml",
+  "python": "3.13.12",
+  "stage": "complete",
+  "packages": {
+    "mujoco": "3.17.0",
+    "numpy": "2.5.5",
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "drop": {
+    "start_z_m": 0.66,
+    "end_z_m": 0.34988676312194894,
+    "elapsed_s": 0.5000000000000003
+  },
+  "models": {
+    "UR5e": {
+      "xml": "robots/universal_robots_ur5e/ur5e.xml",
+      "actuator": "shoulder_pan",
+      "joints": 6,
+      "actuators": 6,
+      "observed_joint": "shoulder_pan_joint",
+      "controlled_minus_idle_abs": 1.6010271574330028,
+      "unit": "rad"
+    },
+    "2F-85": {
+      "xml": "robots/robotiq_2f85/2f85.xml",
+      "actuator": "fingers_actuator",
+      "joints": 8,
+      "actuators": 1,
+      "observed_joint": "right_driver_joint",
+      "controlled_minus_idle_abs": 0.11757558887940973,
+      "unit": "rad"
+    }
+  },
+  "mujoco_gl": "egl",
+  "camera": {
+    "name": "pharmacy_camera",
+    "width": 480,
+    "height": 360,
+    "left": {
+      "center_px": [
+        177.98,
+        176.0
+      ],
+      "bbox_xywh": [
+        153,
+        161,
+        51,
+        31
+      ]
+    },
+    "right": {
+      "center_px": [
+        301.02,
+        176.0
+      ],
+      "bbox_xywh": [
+        276,
+        161,
+        51,
+        31
+      ]
+    },
+    "opengl": {
+      "GL_VENDOR": "NVIDIA Corporation",
+      "GL_RENDERER": "NVIDIA GeForce RTX 5070 Laptop GPU/PCIe/SSE2",
+      "GL_VERSION": "4.6.0 NVIDIA 580.196.07"
+    },
+    "displacement_x_px": 123.04
+  },
+  "window": {
+    "visible": true,
+    "frames_presented": 59,
+    "detection": {
+      "center_px": [
+        301.02,
+        175.51
+      ],
+      "bbox_xywh": [
+        276,
+        160,
+        51,
+        32
+      ]
+    },
+    "opengl": {
+      "GL_VENDOR": "AMD",
+      "GL_RENDERER": "RAPHAEL_MENDOCINO (raphael_mendocino, LLVM 15.0.7, DRM 3.57, 6.8.0-149-generic)",
+      "GL_VERSION": "4.6 (Compatibility Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4"
+    }
+  },
+  "passed": true
+}

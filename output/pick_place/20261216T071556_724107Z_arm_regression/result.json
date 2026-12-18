@@ -1,0 +1,183 @@
+{
+  "test": "injected_arm_failures",
+  "mujoco": "3.17.0",
+  "seed": 101,
+  "passed": true,
+  "cases": [
+    {
+      "case": "empty_grasp",
+      "target": "blue",
+      "injected_grasp_world_m": [
+        0.0,
+        0.62,
+        0.32
+      ],
+      "closing_axis_rad": 0.0,
+      "expected_stop_stage": "close",
+      "expected_reason": "TWO_SIDED_CONTACT_MISSING",
+      "pass": true,
+      "observed": {
+        "success": false,
+        "failure_reason": "TWO_SIDED_CONTACT_MISSING",
+        "stages": [
+          {
+            "name": "pregrasp",
+            "start_s": 0.4000000000000003,
+            "success": true,
+            "target_pinch_world_m": [
+              0.0,
+              0.62,
+              0.46
+            ],
+            "error_m": 0.0021668823485604108,
+            "angle_error_rad": 0.003115463376964368,
+            "end_s": 2.19199999999998
+          },
+          {
+            "name": "approach",
+            "start_s": 2.19199999999998,
+            "success": true,
+            "target_pinch_world_m": [
+              0.0,
+              0.62,
+              0.32
+            ],
+            "error_m": 0.0007541299314080573,
+            "angle_error_rad": 0.0010289297595053282,
+            "end_s": 3.393999999999848
+          },
+          {
+            "name": "close",
+            "start_s": 3.393999999999848,
+            "success": false,
+            "target_pad_contacts": [],
+            "failure_reason": "TWO_SIDED_CONTACT_MISSING",
+            "end_s": 4.043999999999777
+          }
+        ],
+        "lift_m": 0.0,
+        "two_sided_grasp": false,
+        "lift_verified": false,
+        "released": false,
+        "retracted": false,
+        "assisted_grasp": false,
+        "placement": {
+          "whole_box_inside": false,
+          "on_basket_floor": false,
+          "clear_of_pads": true,
+          "box_center_world_m": [
+            0.21510920680952836,
+            0.49974692692695777,
+            0.31989224457978405
+          ]
+        }
+      }
+    },
+    {
+      "case": "unreachable",
+      "target": "blue",
+      "injected_grasp_world_m": [
+        2.5,
+        0.0,
+        0.65
+      ],
+      "closing_axis_rad": 0.0,
+      "expected_stop_stage": "pregrasp",
+      "expected_reason": "IK_UNREACHABLE",
+      "pass": true,
+      "observed": {
+        "success": false,
+        "failure_reason": "IK_UNREACHABLE",
+        "stages": [
+          {
+            "name": "pregrasp",
+            "start_s": 0.4000000000000003,
+            "success": false,
+            "failure_reason": "IK_UNREACHABLE",
+            "end_s": 0.4000000000000003
+          }
+        ],
+        "lift_m": 0.0,
+        "two_sided_grasp": false,
+        "lift_verified": false,
+        "released": false,
+        "retracted": false,
+        "assisted_grasp": false,
+        "placement": {
+          "whole_box_inside": false,
+          "on_basket_floor": false,
+          "clear_of_pads": true,
+          "box_center_world_m": [
+            0.21510920688526436,
+            0.49974692699106066,
+            0.319892242104504
+          ]
+        }
+      }
+    },
+    {
+      "case": "worktop_contact",
+      "target": "red",
+      "injected_grasp_world_m": [
+        0.0,
+        0.55,
+        0.245
+      ],
+      "closing_axis_rad": 1.2,
+      "expected_stop_stage": "approach",
+      "expected_reason": "UNEXPECTED_CONTACT",
+      "pass": true,
+      "observed": {
+        "success": false,
+        "failure_reason": "UNEXPECTED_CONTACT",
+        "stages": [
+          {
+            "name": "pregrasp",
+            "start_s": 0.4000000000000003,
+            "success": true,
+            "target_pinch_world_m": [
+              0.0,
+              0.55,
+              0.385
+            ],
+            "error_m": 0.0015806058746527698,
+            "angle_error_rad": 0.001960764395734316,
+            "end_s": 2.219999999999977
+          },
+          {
+            "name": "approach",
+            "start_s": 2.219999999999977,
+            "success": false,
+            "target_pinch_world_m": [
+              0.0,
+              0.55,
+              0.245
+            ],
+            "collision": {
+              "robot_body": "grip_right_pad",
+              "contact_geom": "worktop"
+            },
+            "failure_reason": "UNEXPECTED_CONTACT",
+            "end_s": 2.911999999999901
+          }
+        ],
+        "lift_m": 0.0,
+        "two_sided_grasp": false,
+        "lift_verified": false,
+        "released": false,
+        "retracted": false,
+        "assisted_grasp": false,
+        "placement": {
+          "whole_box_inside": false,
+          "on_basket_floor": false,
+          "clear_of_pads": false,
+          "box_center_world_m": [
+            -0.004662483294131172,
+            0.48606956347104113,
+            0.3129212295447249
+          ]
+        }
+      }
+    }
+  ]
+}

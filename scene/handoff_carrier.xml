@@ -1,0 +1,58 @@
+<mujoco model="D group quadruped standing fixture">
+  <compiler angle="radian"/>
+  <default>
+    <default class="leg_hinge">
+      <joint axis="0 1 0" range="-.7 .7" stiffness="240" damping="4" armature=".002"/>
+    </default>
+    <default class="leg_link">
+      <geom type="capsule" size=".013" mass=".12" rgba=".16 .20 .23 1"/>
+    </default>
+    <default class="toe_pad">
+      <geom type="sphere" size=".016" mass=".045" friction="1.1 .008 .001"
+            rgba=".12 .13 .13 1"/>
+    </default>
+    <default class="carrier_tray">
+      <geom type="box" density="260" rgba=".16 .29 .36 1" friction=".8 .01 .001"/>
+    </default>
+  </default>
+  <worldbody>
+    <body name="carrier" pos=".37 .16 .26">
+      <freejoint name="carrier_free"/>
+      <geom name="carrier_trunk" type="box" size=".139 .071 .040" mass="3.4" rgba=".78 .54 .24 1"/>
+      <geom name="carrier_head" type="ellipsoid" pos=".161 0 .018" size=".055 .049 .037"
+            mass=".24" rgba=".20 .23 .28 1"/>
+      <geom name="carrier_sensor" type="box" pos=".207 0 .025" size=".008 .031 .015"
+            mass=".009" rgba=".25 .58 .68 1"/>
+      <geom name="tray_mount" type="box" pos="0 0 .041" size=".077 .055 .004"
+            mass=".08" rgba=".23 .24 .24 1"/>
+      <!-- Four feet support a free torso. Hip and knee springs hold the bent stance. -->
+      <replicate count="2" offset=".218 0 0">
+        <replicate count="2" offset="0 .171 0">
+          <body name="hip" pos="-.109 -.0855 -.015">
+            <joint name="hip_hinge" class="leg_hinge"/>
+            <geom name="upper_leg" class="leg_link" fromto="0 0 0 -.046 0 -.107"/>
+            <geom type="sphere" size=".021" mass=".045" rgba=".75 .55 .26 1"/>
+            <body name="knee" pos="-.046 0 -.107">
+              <joint name="knee_hinge" class="leg_hinge"/>
+              <geom name="lower_leg" class="leg_link" fromto="0 0 0 .046 0 -.122"/>
+              <geom type="sphere" size=".016" mass=".026" rgba=".46 .49 .50 1"/>
+              <geom name="toe" class="toe_pad" pos=".046 0 -.122"/>
+            </body>
+          </body>
+        </replicate>
+      </replicate>
+      <body name="basket" pos="0 0 .052">
+        <!-- Basket body origin is the upper surface of the floor. -->
+        <geom name="basket_floor" class="carrier_tray" pos="0 0 -.006" size=".102 .084 .006"/>
+        <geom name="basket_west" class="carrier_tray" pos="-.0975 0 .031" size=".0045 .084 .031"/>
+        <geom name="basket_east" class="carrier_tray" pos=".0975 0 .031" size=".0045 .084 .031"/>
+        <geom name="basket_north" class="carrier_tray" pos="0 .0795 .031" size=".093 .0045 .031"/>
+        <geom name="basket_south" class="carrier_tray" pos="0 -.0795 .031" size=".093 .0045 .031"/>
+        <camera name="basket_camera" pos="0 0 .44" fovy="47"/>
+        <!-- Query-only clearance volume for the loaded machine and the space above its tray. -->
+        <geom name="departure_envelope" type="box" pos=".01 0 .205" size=".162 .102 .265"
+              contype="0" conaffinity="0" mass="0" group="5" rgba="0 0 0 0"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

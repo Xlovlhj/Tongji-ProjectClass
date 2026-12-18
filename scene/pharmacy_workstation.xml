@@ -1,0 +1,12 @@
+<mujoco model="D pharmacy pick and place">
+  <include file="pharmacy_bench.xml"/>
+  <worldbody>
+    <body name="basket" pos=".37 .16 0">
+      <geom name="basket_floor" class="basket" pos="0 0 .306" size=".102 .084 .006"/>
+      <geom name="basket_west" class="basket" pos="-.0975 0 .343" size=".0045 .084 .031"/>
+      <geom name="basket_east" class="basket" pos=".0975 0 .343" size=".0045 .084 .031"/>
+      <geom name="basket_north" class="basket" pos="0 .0795 .343" size=".093 .0045 .031"/>
+      <geom name="basket_south" class="basket" pos="0 -.0795 .343" size=".093 .0045 .031"/>
+    </body>
+  </worldbody>
+</mujoco>

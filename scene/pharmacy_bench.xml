@@ -1,0 +1,68 @@
+<mujoco model="D pharmacy bench">
+  <include file="../robots/universal_robots_ur5e/ur5e.xml"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <visual>
+    <global offwidth="1280" offheight="960" azimuth="130" elevation="-26"/>
+    <headlight ambient="0.32 0.32 0.32" diffuse="0.36 0.36 0.36" specular="0.08 0.08 0.08"/>
+    <map znear="0.01"/>
+  </visual>
+  <statistic center="0 0.2 0.55" extent="1.05"/>
+  <default>
+    <default class="basket">
+      <geom type="box" rgba="0.16 0.29 0.36 1" friction="0.8 0.01 0.001"/>
+    </default>
+    <default class="carton">
+      <geom type="box" size=".045 .025 .020" mass=".045" rgba=".94 .93 .86 1"
+            condim="4" friction="0.85 0.012 0.001"/>
+    </default>
+    <default class="color_label">
+      <geom type="box" size=".041 .022 .00005" pos="0 0 .020"
+            contype="0" conaffinity="0" mass="0"/>
+    </default>
+    <default class="calibration">
+      <geom type="cylinder" size=".004 .0003" rgba="0.23 0.24 0.24 1"
+            contype="0" conaffinity="0"/>
+    </default>
+  </default>
+  <asset>
+    <texture type="skybox" builtin="gradient" width="128" height="512"
+             rgb1=".20 .27 .32" rgb2=".42 .50 .52"/>
+    <texture name="floor_pattern" type="2d" builtin="checker" width="256" height="256"
+             rgb1=".24 .29 .31" rgb2=".22 .27 .29"/>
+    <material name="floor_surface" texture="floor_pattern" texrepeat="5 5" texuniform="true"/>
+  </asset>
+  <worldbody>
+    <light pos="-.45 .25 1.9" dir="0.2 0 -1" diffuse=".55 .55 .55" castshadow="false"/>
+    <light pos=".8 -.4 1.7" dir="-.4 .3 -1" diffuse=".22 .22 .22" castshadow="false"/>
+    <camera name="pharmacy_camera" pos="0 .455 1.24" fovy="40"/>
+    <body name="overview_focus" pos="0 .19 .56"/>
+    <camera name="overview" pos="1.05 1.45 1.30" mode="targetbody" target="overview_focus" fovy="41"/>
+    <geom name="floor" type="plane" size="3 3 .05" material="floor_surface"/>
+    <geom name="worktop" type="box" pos="0 .255 .273" size=".58 .46 .027"
+          rgba=".57 .63 .61 1" friction="0.8 0.01 0.001"/>
+    <geom name="bench_leg_nw" type="box" pos="-.48 .63 .13" size=".035 .035 .13" rgba=".19 .23 .24 1"/>
+    <geom name="bench_leg_ne" type="box" pos=".48 .63 .13" size=".035 .035 .13" rgba=".19 .23 .24 1"/>
+    <geom name="bench_leg_sw" type="box" pos="-.48 -.12 .13" size=".035 .035 .13" rgba=".19 .23 .24 1"/>
+    <geom name="bench_leg_se" type="box" pos=".48 -.12 .13" size=".035 .035 .13" rgba=".19 .23 .24 1"/>
+    <site name="ur_mount" pos="0 0 .30" size=".001" rgba="0 0 0 0"/>
+    <geom name="cal_sw" class="calibration" pos="-.34 .335 .3005"/>
+    <geom name="cal_se" class="calibration" pos=".34 .335 .3005"/>
+    <geom name="cal_ne" class="calibration" pos=".34 .59 .3005"/>
+    <geom name="cal_nw" class="calibration" pos="-.34 .59 .3005"/>
+    <body name="box_red" pos="-.22 .46 .321">
+      <freejoint name="box_red_joint"/>
+      <geom name="box_red_geom" class="carton"/>
+      <geom name="label_red" class="color_label" rgba=".89 .055 .065 1"/>
+    </body>
+    <body name="box_green" pos="0 .46 .321">
+      <freejoint name="box_green_joint"/>
+      <geom name="box_green_geom" class="carton"/>
+      <geom name="label_green" class="color_label" rgba=".06 .65 .23 1"/>
+    </body>
+    <body name="box_blue" pos=".22 .46 .321">
+      <freejoint name="box_blue_joint"/>
+      <geom name="box_blue_geom" class="carton"/>
+      <geom name="label_blue" class="color_label" rgba=".08 .27 .87 1"/>
+    </body>
+  </worldbody>
+</mujoco>

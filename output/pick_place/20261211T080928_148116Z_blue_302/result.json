@@ -1,0 +1,379 @@
+{
+  "mode": "pick_place",
+  "seed": 302,
+  "target": "blue",
+  "manual_interventions": 0,
+  "grasp_assist": false,
+  "target_pose_source": "pharmacy_camera_rgb",
+  "basket": "fixed_workcell",
+  "output": "output/pick_place/20261211T080928_148116Z_blue_302",
+  "passed": true,
+  "timeline": [
+    {
+      "stage": "pregrasp",
+      "sim_s": 0.402
+    },
+    {
+      "stage": "approach",
+      "sim_s": 2.272
+    },
+    {
+      "stage": "close",
+      "sim_s": 3.474
+    },
+    {
+      "stage": "test_lift",
+      "sim_s": 4.124
+    },
+    {
+      "stage": "verify_lift",
+      "sim_s": 4.926
+    },
+    {
+      "stage": "raise",
+      "sim_s": 5.146
+    },
+    {
+      "stage": "carry",
+      "sim_s": 6.048
+    },
+    {
+      "stage": "lower",
+      "sim_s": 7.65
+    },
+    {
+      "stage": "release",
+      "sim_s": 8.802
+    },
+    {
+      "stage": "retreat",
+      "sim_s": 9.402
+    },
+    {
+      "stage": "clear_basket",
+      "sim_s": 10.404
+    },
+    {
+      "stage": "verify_placement",
+      "sim_s": 12.006
+    },
+    {
+      "stage": "settle_check",
+      "sim_s": 12.356
+    }
+  ],
+  "versions": {
+    "mujoco": "3.17.0",
+    "opencv": "5.1.0",
+    "numpy": "2.5.5"
+  },
+  "initial_conditions_evaluation_only": {
+    "red": {
+      "center_m": [
+        -0.20206225519058782,
+        0.46473810061162174,
+        0.319892242104504
+      ],
+      "closing_yaw_rad": 0.6012075884726656
+    },
+    "green": {
+      "center_m": [
+        0.21085702336992657,
+        0.4772601364248342,
+        0.31989224210450395
+      ],
+      "closing_yaw_rad": 2.2240049655539686
+    },
+    "blue": {
+      "center_m": [
+        0.012787513118971207,
+        0.5011161838182534,
+        0.319892242104504
+      ],
+      "closing_yaw_rad": 0.3507756674228222
+    }
+  },
+  "perception": {
+    "ok": true,
+    "label": "blue",
+    "reason": "ok",
+    "source": "rgb_fixed_camera",
+    "camera": "pharmacy_camera",
+    "stamp_s": 0.4000000000000003,
+    "base_frame": "base",
+    "candidate_counts": {
+      "red": 1,
+      "green": 1,
+      "blue": 1
+    },
+    "target_observations": [
+      {
+        "valid": true,
+        "center_world_m": [
+          0.012799342155456543,
+          0.5011174926757812,
+          0.33999999999999997
+        ],
+        "center_px": [
+          328.87757428159745,
+          205.71152806171392
+        ],
+        "corners_px": [
+          [
+            333.81194984696714,
+            171.66892340573963
+          ],
+          [
+            303.106764179417,
+            182.9274991697574
+          ],
+          [
+            323.9431973187885,
+            239.75413271768815
+          ],
+          [
+            354.64838438377797,
+            228.4955569536704
+          ]
+        ],
+        "close_yaw_world_rad": 0.3514450146518793,
+        "quality": {
+          "long_m": 0.0826115333577174,
+          "short_m": 0.04463756701363791,
+          "rectangle_fill": 0.9575839320120079,
+          "touches_work_area_edge": false,
+          "contour_area_px2": 1895.5
+        }
+      }
+    ],
+    "center_px": [
+      328.87757428159745,
+      205.71152806171392
+    ],
+    "center_world_m": [
+      0.012799342155456543,
+      0.5011174926757812,
+      0.33999999999999997
+    ],
+    "grasp_world_m": [
+      0.012799342155456543,
+      0.5011174926757812,
+      0.31999999999999995
+    ],
+    "center_base_m": [
+      -0.012799342155456543,
+      -0.5011174926757812,
+      0.03999999999999998
+    ],
+    "grasp_base_m": [
+      -0.012799342155456543,
+      -0.5011174926757812,
+      0.019999999999999962
+    ],
+    "close_yaw_world_rad": 0.3514450146518793,
+    "close_yaw_base_rad": 0.3514450146518793,
+    "quality": {
+      "long_m": 0.0826115333577174,
+      "short_m": 0.04463756701363791,
+      "rectangle_fill": 0.9575839320120079,
+      "touches_work_area_edge": false,
+      "contour_area_px2": 1895.5
+    }
+  },
+  "vision_evaluation_only": {
+    "xy_error_mm": 0.01190122734004872,
+    "closing_axis_error_deg": 0.038350771253747834,
+    "limits": {
+      "xy_mm": 5.0,
+      "axis_deg": 8.0
+    },
+    "passed": true
+  },
+  "arm": {
+    "success": true,
+    "failure_reason": null,
+    "stages": [
+      {
+        "name": "pregrasp",
+        "start_s": 0.4000000000000003,
+        "success": true,
+        "target_pinch_world_m": [
+          0.012799342155456543,
+          0.5011174926757812,
+          0.45999999999999996
+        ],
+        "error_m": 0.0011932679348108702,
+        "angle_error_rad": 0.0018697379084369023,
+        "end_s": 2.2699999999999716
+      },
+      {
+        "name": "approach",
+        "start_s": 2.2699999999999716,
+        "success": true,
+        "target_pinch_world_m": [
+          0.012799342155456543,
+          0.5011174926757812,
+          0.31999999999999995
+        ],
+        "error_m": 0.0005437424202631854,
+        "angle_error_rad": 0.0008987398251866841,
+        "end_s": 3.471999999999839
+      },
+      {
+        "name": "close",
+        "start_s": 3.471999999999839,
+        "success": true,
+        "target_pad_contacts": [
+          "left",
+          "right"
+        ],
+        "end_s": 4.121999999999768
+      },
+      {
+        "name": "test_lift",
+        "start_s": 4.121999999999768,
+        "success": true,
+        "target_pinch_world_m": [
+          0.012799342155456543,
+          0.5011174926757812,
+          0.37999999999999995
+        ],
+        "error_m": 0.0003185163612859836,
+        "angle_error_rad": 0.0004449543623544387,
+        "end_s": 4.92399999999968
+      },
+      {
+        "name": "verify_lift",
+        "start_s": 4.92399999999968,
+        "success": true,
+        "lift_m": 0.055762226751493726,
+        "target_pad_contacts": [
+          "left",
+          "right"
+        ],
+        "end_s": 5.1439999999996555
+      },
+      {
+        "name": "raise",
+        "start_s": 5.1439999999996555,
+        "success": true,
+        "target_pinch_world_m": [
+          0.012799342155456543,
+          0.5011174926757812,
+          0.49999999999999994
+        ],
+        "error_m": 0.0006218586190083439,
+        "angle_error_rad": 0.0010064143607236317,
+        "end_s": 6.045999999999556
+      },
+      {
+        "name": "carry",
+        "start_s": 6.045999999999556,
+        "success": true,
+        "target_pinch_world_m": [
+          0.37,
+          0.16,
+          0.49999999999999994
+        ],
+        "error_m": 0.0005750620103943411,
+        "angle_error_rad": 0.0006481897595599617,
+        "end_s": 7.64799999999938
+      },
+      {
+        "name": "lower",
+        "start_s": 7.64799999999938,
+        "success": true,
+        "target_pinch_world_m": [
+          0.37,
+          0.16,
+          0.35200000000000004
+        ],
+        "error_m": 0.0006276381347118234,
+        "angle_error_rad": 0.0011415065235550958,
+        "end_s": 8.799999999999608
+      },
+      {
+        "name": "release",
+        "start_s": 8.799999999999608,
+        "success": true,
+        "end_s": 9.399999999999809
+      },
+      {
+        "name": "retreat",
+        "start_s": 9.399999999999809,
+        "success": true,
+        "target_pinch_world_m": [
+          0.37,
+          0.16,
+          0.49999999999999994
+        ],
+        "error_m": 0.0006538878447443254,
+        "angle_error_rad": 0.0012716982768150142,
+        "end_s": 10.402000000000143
+      },
+      {
+        "name": "clear_basket",
+        "start_s": 10.402000000000143,
+        "success": true,
+        "target_pinch_world_m": [
+          0.012799342155456543,
+          0.5011174926757812,
+          0.45999999999999996
+        ],
+        "error_m": 0.0008997696070091179,
+        "angle_error_rad": 0.0008505856850036462,
+        "end_s": 12.004000000000678
+      },
+      {
+        "name": "verify_placement",
+        "start_s": 12.004000000000678,
+        "success": true,
+        "whole_box_inside": true,
+        "on_basket_floor": true,
+        "clear_of_pads": true,
+        "box_center_world_m": [
+          0.36966643988322684,
+          0.1601893120233235,
+          0.3318922445797841
+        ],
+        "end_s": 12.354000000000795
+      }
+    ],
+    "lift_m": 0.055762226751493726,
+    "two_sided_grasp": true,
+    "lift_verified": true,
+    "released": true,
+    "retracted": true,
+    "assisted_grasp": false,
+    "placement": {
+      "whole_box_inside": true,
+      "on_basket_floor": true,
+      "clear_of_pads": true,
+      "box_center_world_m": [
+        0.36966643988322684,
+        0.1601893120233235,
+        0.3318922445797841
+      ]
+    }
+  },
+  "sim_duration_s": 12.604000000001012,
+  "physical_evaluation_only": {
+    "source": "simulator_geometry_and_contacts_for_evaluation_only",
+    "both_pads_touched_target": true,
+    "max_rise_while_both_pads_touch_m": 0.17917914602447793,
+    "required_held_rise_m": 0.03,
+    "all_corners_inside_basket": true,
+    "touching_basket_floor": true,
+    "released_and_settled_s": 4.060000000001356,
+    "required_settled_s": 0.4,
+    "passed": true
+  },
+  "target_final_evaluation_only": {
+    "center_m": [
+      0.36966643988328723,
+      0.16018931202334552,
+      0.3318922445797841
+    ],
+    "closing_yaw_rad": 0.3518725198224847
+  }
+}

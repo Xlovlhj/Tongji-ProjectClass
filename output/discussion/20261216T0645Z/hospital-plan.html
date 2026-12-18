@@ -1,0 +1,117 @@
+<div id="hospital-plan-1610">
+  <div class="viz-controls" role="group" aria-label="查看配送路线">
+    <button class="btn" type="button" data-bed="0" aria-pressed="true">两条路线</button>
+    <button class="btn" type="button" data-bed="1" aria-pressed="false">1 号病房</button>
+    <button class="btn" type="button" data-bed="2" aria-pressed="false">2 号病房</button>
+  </div>
+  <svg role="img" style="width:100%;display:block" aria-label="医院平面草案" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="viz-row text-small tabular-nums" aria-live="polite">
+    <span>二维预检 · 无推车</span>
+    <span data-result="1">1 号病房 18.45 m</span>
+    <span data-result="2">2 号病房 15.00 m</span>
+  </div>
+  <style>
+    #hospital-plan-1610 {
+      --wall:color-mix(in srgb,var(--foreground) 66%,var(--background));
+      --fine:color-mix(in srgb,var(--foreground) 19%,var(--background));
+      --room1:color-mix(in srgb,var(--viz-series-1) 85%,var(--foreground));
+      --room2:color-mix(in srgb,var(--viz-series-2) 85%,var(--foreground));
+    }
+    #hospital-plan-1610 [data-result]::before {
+      content:""; display:inline-block; width:1.3em; border-top:3px solid var(--room1);
+      margin-right:.45em; vertical-align:middle;
+    }
+    #hospital-plan-1610 [data-result="2"]::before {border-top:3px dashed var(--room2)}
+  </style>
+  <script>
+  (function(){
+    const root=document.getElementById("hospital-plan-1610");
+    const svg=root.querySelector("svg");
+    const buttons=Array.from(root.querySelectorAll("button"));
+    const fg="var(--foreground)", bg="var(--background)", wall="var(--wall)", fine="var(--fine)";
+    const colors=[fg,"var(--room1)","var(--room2)"];
+    const common=[[.6,-.15],[1.45,-.15],[2.65,.2],[3.35,1.8],[5.6,1.8],[6.4,-1.8]];
+    const route=[[],[[6.4,-1.8],[8.6,-1.8],[9.35,2.4],[11.1,2.4],[11.5,2.2]],[[6.4,-1.8],[9.65,-2.45],[11.1,-2.4],[11.5,-2.2]]];
+    let selected=0;
+    function draw(){
+      const w=Math.max(1,root.clientWidth), s=(w-16)/16.2, h=s*10.2+20;
+      const font=w<440?11:w<600?13:15;
+      svg.setAttribute("viewBox","0 0 "+w+" "+h);
+      svg.setAttribute("height",String(h));
+      svg.setAttribute("aria-label","16 米乘 10 米医院。左侧取药房，中间错位隔墙，右侧分岔到上下两间病房。"+(selected?selected+" 号病房路线":"两条路线"));
+      svg.replaceChildren();
+      function add(tag,attributes){
+        const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+        for(const [k,v] of Object.entries(attributes)) el.setAttribute(k,String(v));
+        svg.appendChild(el);return el;
+      }
+      const x=a=>8+(a+2.1)*s, y=b=>10+(5.1-b)*s;
+      function rect(a,b,c,d,fill,stroke="none",r=0){
+        add("rect",{x:x(a),y:y(d),width:(c-a)*s,height:(d-b)*s,fill,stroke,rx:r});
+      }
+      function label(a,b,words,size=font){
+        add("text",{x:x(a),y:y(b),fill:fg,"font-size":size,"font-weight":500,"text-anchor":"middle","dominant-baseline":"central"}).textContent=words;
+      }
+      function line(points,color,width,dashed=false){
+        add("polyline",{points:points.map(p=>x(p[0])+","+y(p[1])).join(" "),fill:"none",stroke:color,"stroke-width":width,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dashed?"6 5":"none"});
+      }
+      function disk(a,b,r,fill,stroke,sw=1.5){
+        add("circle",{cx:x(a),cy:y(b),r,fill,stroke,"stroke-width":sw});
+      }
+      function tint(col,n){return "color-mix(in srgb,"+col+" "+n+"%,"+bg+")"}
+      const stroke=w<470?2.7:3.7;
+      rect(-2,-2.1,1.9,2.1,tint(fg,4));
+      rect(2,-3.4,8,3.4,tint(fg,2));
+      rect(8,-5,10,5,tint(fg,2));
+      for(const id of [1,2]){
+        const dir=id===1?1:-1, cy=2.2*dir;
+        const col=selected&&selected!==id?fine:colors[id];
+        rect(10.1,id===1?.05:-5,14,id===1?5:-.05,tint(col,8));
+        label(12.05,3.85*dir,id+" 号病房");
+        rect(12.5,cy-.4,13.8,cy+.4,tint(col,36),wall,2);
+        rect(13.35,cy-.27,13.68,cy+.27,bg,wall,1);
+        line([[12.76,cy-.39],[12.76,cy+.39]],bg,1.5);
+        disk(11.5,cy,s*.23,bg,col);
+      }
+      const walls=[[-2.1,-2.2,-2,2.2],[-2,-2.2,2,-2.1],[-2,2.1,2,2.2],[1.9,-3.5,2,-.8],[1.9,.8,2,3.5],[2,-3.5,8,-3.4],[2,3.4,8,3.5],[4,-3.4,5,1.2],[7,-1.2,8,3.4],[7.9,3.4,8,5],[7.9,-5,8,-3.4],[8,5,14.1,5.1],[8,-5.1,14.1,-5],[14,-5,14.1,5],[10,-5,10.1,-3.4],[10,-1.8,10.1,1.8],[10,3.4,10.1,5],[10.1,-.05,14,.05]];
+      for(const box of walls) rect(...box,wall);
+      label(5,4.3,"错位隔墙");
+      label(-.05,1.42,"取药房");
+      rect(-.58,.322,.58,.694,tint(fg,17),wall,1);
+      for(let k=-1;k<=1;k++)disk(k*.33,.5,.065*s,fg,"none");
+      line([[0,0],[-.48,-.23],[-.75,.38]],wall,s*.105);
+      disk(0,0,.12*s,bg,wall);
+      label(-.05,-1.26,"交接位",Math.max(11,font-1));
+      line(common,selected?colors[selected]:wall,stroke,selected===2);
+      for(const id of [1,2]){
+        if(selected&&selected!==id)continue;
+        const pts=route[id],end=pts[pts.length-1];
+        line(pts,colors[id],stroke,id===2);
+        disk(end[0],end[1],Math.max(2.3,s*.09),colors[id],"none");
+      }
+      disk(.6,-.15,Math.max(3.5,s*.14),fg,bg);
+      const a=x(6.4),b=y(-1.8);
+      if(!selected) add("rect",{x:a-3,y:b-3,width:6,height:6,fill:fg,transform:"rotate(45 "+a+" "+b+")"});
+      line([[-1,-3.8],[-1,-4],[1,-4],[1,-3.8]],wall,1.5);
+      label(0,-3.48,"2 m",Math.max(11,font-2));
+      label(5,-4.23,"16 × 10 m",Math.max(11,font-1));
+    }
+    function choose(value){
+      selected=value===1||value===2?value:0;
+      buttons.forEach(el=>el.setAttribute("aria-pressed",String(+el.dataset.bed===selected)));
+      root.querySelectorAll("[data-result]").forEach(el=>{el.hidden=!!selected&&+el.dataset.result!==selected});
+      draw();
+    }
+    buttons.forEach(el=>el.addEventListener("click",()=>{
+      choose(+el.dataset.bed);
+      if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{bed:selected}}).catch(()=>{});
+    }));
+    choose(window.openai?.widgetState?.privateContent?.bed);
+    window.addEventListener("openai:set_globals",ev=>{
+      const state=ev.detail?.globals?.widgetState;
+      if(state!==undefined)choose(state?.privateContent?.bed);
+    });
+    new ResizeObserver(draw).observe(root);
+  })();
+  </script>
+</div>

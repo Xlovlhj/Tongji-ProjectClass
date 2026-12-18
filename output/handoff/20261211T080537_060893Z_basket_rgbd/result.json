@@ -1,0 +1,579 @@
+{
+  "passed": true,
+  "camera": "basket_camera",
+  "depth_png_unit": "mm; zero is missing",
+  "cases": [
+    {
+      "case": "blue",
+      "expected": "correct_box",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "blue": [
+          0.0,
+          0.0,
+          0.02,
+          0.4
+        ]
+      },
+      "observation": {
+        "ok": true,
+        "reason": "correct_box",
+        "label": "blue",
+        "target": "blue",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": [
+          -3.814697265625e-09,
+          -3.814697265625e-09
+        ],
+        "candidates": [
+          {
+            "label": "blue",
+            "center_basket_xy_m": [
+              -3.814697265625e-09,
+              -3.814697265625e-09
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08159390574395245,
+              0.04360743201834746
+            ],
+            "marker_coverage": 0.9923909862452444,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.0344420170234589,
+            "axes": [
+              [
+                -0.9209672755885486,
+                -0.38963993288035365
+              ],
+              [
+                0.3896399052244589,
+                -0.9209672872891167
+              ]
+            ],
+            "pixels": 6782,
+            "screen_bounds": [
+              257,
+              191,
+              126,
+              98
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.704093567251462
+      }
+    },
+    {
+      "case": "green",
+      "expected": "correct_box",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "green": [
+          0.012,
+          -0.008,
+          0.02,
+          -0.9
+        ]
+      },
+      "observation": {
+        "ok": true,
+        "reason": "correct_box",
+        "label": "green",
+        "target": "green",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": [
+          0.012001588821411132,
+          -0.007996742248535155
+        ],
+        "candidates": [
+          {
+            "label": "green",
+            "center_basket_xy_m": [
+              0.012001588821411132,
+              -0.007996742248535155
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.0816733543872226,
+              0.04367526979092627
+            ],
+            "marker_coverage": 0.9799625198212484,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.016210995813363202,
+            "axes": [
+              [
+                0.6213947811985425,
+                -0.7834976234164438
+              ],
+              [
+                -0.7834976438976102,
+                -0.6213947553744671
+              ]
+            ],
+            "pixels": 6798,
+            "screen_bounds": [
+              278,
+              189,
+              117,
+              125
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.7040485829959514
+      }
+    },
+    {
+      "case": "red",
+      "expected": "correct_box",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "red": [
+          -0.015,
+          0.003,
+          0.02,
+          0.8
+        ]
+      },
+      "observation": {
+        "ok": true,
+        "reason": "correct_box",
+        "label": "red",
+        "target": "red",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": [
+          -0.014999294281005859,
+          0.0029964447021484375
+        ],
+        "candidates": [
+          {
+            "label": "red",
+            "center_basket_xy_m": [
+              -0.014999294281005859,
+              0.0029964447021484375
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08223286963095774,
+              0.04424268247826619
+            ],
+            "marker_coverage": 0.9817383918459797,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.022306338061352488,
+            "axes": [
+              [
+                -0.6967856457356681,
+                -0.7172794182860177
+              ],
+              [
+                0.7172793300711091,
+                -0.6967857365451312
+              ]
+            ],
+            "pixels": 6935,
+            "screen_bounds": [
+              238,
+              174,
+              122,
+              123
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.7042959964012595
+      }
+    },
+    {
+      "case": "empty",
+      "expected": "empty_basket",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {},
+      "observation": {
+        "ok": false,
+        "reason": "empty_basket",
+        "label": null,
+        "target": "red",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": null,
+        "candidates": [],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.8968061178587494
+      }
+    },
+    {
+      "case": "wrong",
+      "expected": "wrong_box",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "green": [
+          0.0,
+          0.0,
+          0.02,
+          0.0
+        ]
+      },
+      "observation": {
+        "ok": false,
+        "reason": "wrong_box",
+        "label": "green",
+        "target": "red",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": [
+          0.0,
+          0.0
+        ],
+        "candidates": [
+          {
+            "label": "green",
+            "center_basket_xy_m": [
+              0.0,
+              0.0
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08043022155761718,
+              0.04275120162963867
+            ],
+            "marker_coverage": 1.0,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.048,
+            "axes": [
+              [
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "pixels": 6720,
+            "screen_bounds": [
+              264,
+              210,
+              112,
+              60
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.7071524966261808
+      }
+    },
+    {
+      "case": "rim",
+      "expected": "on_rim_or_outside",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "blue": [
+          0.09,
+          0.0,
+          0.082,
+          0.0
+        ]
+      },
+      "observation": {
+        "ok": false,
+        "reason": "on_rim_or_outside",
+        "label": "blue",
+        "target": "blue",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": [
+          0.09000371551513672,
+          0.0
+        ],
+        "candidates": [
+          {
+            "label": "blue",
+            "center_basket_xy_m": [
+              0.09000371551513672,
+              0.0
+            ],
+            "top_above_floor_m": 0.10205000638961792,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08143193054199219,
+              0.043471179962158206
+            ],
+            "marker_coverage": 1.0,
+            "shape_ok": true,
+            "inner_wall_clearance_m": -0.04200371551513672,
+            "axes": [
+              [
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "pixels": 9648,
+            "screen_bounds": [
+              400,
+              204,
+              134,
+              72
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.8127305443094917
+      }
+    },
+    {
+      "case": "elevated",
+      "expected": "incorrect_depth",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "blue": [
+          0.0,
+          0.0,
+          0.065,
+          0.5
+        ]
+      },
+      "observation": {
+        "ok": false,
+        "reason": "incorrect_depth",
+        "label": "blue",
+        "target": "blue",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": [
+          0.0,
+          0.0
+        ],
+        "candidates": [
+          {
+            "label": "blue",
+            "center_basket_xy_m": [
+              0.0,
+              0.0
+            ],
+            "top_above_floor_m": 0.08505001664161682,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08164465388679426,
+              0.04363610199739837
+            ],
+            "marker_coverage": 0.9858188472095151,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.031478576621920815,
+            "axes": [
+              [
+                -0.877448101287015,
+                -0.47967158509527363
+              ],
+              [
+                0.47967162046480005,
+                -0.8774480819516748
+              ]
+            ],
+            "pixels": 8620,
+            "screen_bounds": [
+              248,
+              180,
+              144,
+              120
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.6520917678812416
+      }
+    },
+    {
+      "case": "two",
+      "expected": "multiple_boxes",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "red": [
+          0.0,
+          0.033,
+          0.02,
+          0.0
+        ],
+        "blue": [
+          0.0,
+          -0.033,
+          0.02,
+          0.0
+        ]
+      },
+      "observation": {
+        "ok": false,
+        "reason": "multiple_boxes",
+        "label": null,
+        "target": "blue",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": null,
+        "candidates": [
+          {
+            "label": "red",
+            "center_basket_xy_m": [
+              0.0,
+              0.03296914672851563
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08187942504882813,
+              0.043475799560546875
+            ],
+            "marker_coverage": 0.9998561978717285,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.01703085327148437,
+            "axes": [
+              [
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "pixels": 6953,
+            "screen_bounds": [
+              263,
+              164,
+              114,
+              61
+            ]
+          },
+          {
+            "label": "blue",
+            "center_basket_xy_m": [
+              0.0,
+              -0.03296914672851563
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08043022155761718,
+              0.043475799560546875
+            ],
+            "marker_coverage": 1.0,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.01703085327148437,
+            "axes": [
+              [
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "pixels": 6832,
+            "screen_bounds": [
+              264,
+              255,
+              112,
+              61
+            ]
+          }
+        ],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.506612685560054
+      }
+    },
+    {
+      "case": "obscured_label",
+      "expected": "occluded_or_uncertain",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "blue": [
+          0.0,
+          0.0,
+          0.02,
+          0.0
+        ]
+      },
+      "observation": {
+        "ok": false,
+        "reason": "occluded_or_uncertain",
+        "label": null,
+        "target": "blue",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": null,
+        "candidates": [],
+        "depth_measured_fraction": 1.0,
+        "visible_floor_fraction": 0.7071524966261808
+      }
+    },
+    {
+      "case": "depth_dropout",
+      "expected": "occluded_or_uncertain",
+      "passed": true,
+      "setup_basket_xyz_m_yaw_rad": {
+        "blue": [
+          0.0,
+          0.0,
+          0.02,
+          0.0
+        ]
+      },
+      "observation": {
+        "ok": false,
+        "reason": "occluded_or_uncertain",
+        "label": "blue",
+        "target": "blue",
+        "stamp_s": 0.4000000000000003,
+        "source": "basket_camera_rgbd",
+        "center_basket_xy_m": null,
+        "candidates": [
+          {
+            "label": "blue",
+            "center_basket_xy_m": [
+              0.0,
+              0.0
+            ],
+            "top_above_floor_m": 0.04005002975463867,
+            "top_height_spread_m": 0.0,
+            "marker_lengths_m": [
+              0.08043022155761718,
+              0.04275120162963867
+            ],
+            "marker_coverage": 1.0,
+            "shape_ok": true,
+            "inner_wall_clearance_m": 0.048,
+            "axes": [
+              [
+                -1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "pixels": 6720,
+            "screen_bounds": [
+              264,
+              210,
+              112,
+              60
+            ]
+          }
+        ],
+        "depth_measured_fraction": 0.9426450742240216,
+        "visible_floor_fraction": 0.6497975708502024
+      }
+    }
+  ]
+}
