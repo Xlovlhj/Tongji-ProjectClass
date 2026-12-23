@@ -158,7 +158,21 @@ class RecordChecks(unittest.TestCase):
         from bottles import GRASP_Z
 
         arm, pickup = result["arm"], result["pickup_vision"]
-        self.assertEqual(result["target_pose_source"], "pharmacy_camera_rgbd")
+        wrist_pickup = result.get("qwen", {}).get("method") == "wrist_rgbd_qwen_v2"
+        self.assertEqual(result["target_pose_source"],
+                         "wrist_camera_rgbd" if wrist_pickup else "pharmacy_camera_rgbd")
+        if wrist_pickup:
+            import cv2
+            from wrist_sensing import numbered_input
+            rgb = cv2.cvtColor(cv2.imread(str(folder / "pickup_rgb.png")), cv2.COLOR_BGR2RGB)
+            depth = np.load(folder / "pickup_depth_m.npy", allow_pickle=False)
+            pose = json.loads((folder / "pickup_calibration.json").read_text(encoding="utf-8"))
+            _, candidates = numbered_input(rgb, depth, pose)
+            np.testing.assert_allclose([c["center_xy_m"] for c in candidates],
+                                       result["qwen"]["slots_xy_m"], atol=1e-8)
+            self.assertEqual(pose["camera"], "wrist_camera")
+            self.assertEqual(pose["stamp_s"], pickup["stamp_s"])
+            self.assertTrue(result["observation_motion"]["success"])
         self.assertEqual(pickup["source"], result["target_pose_source"])
         self.assertTrue(pickup["ok"] and pickup["label"] == result["target"])
         self.assertEqual(result["placement_source"], "dock_and_wrist_aruco_rgbd")
@@ -211,6 +225,26 @@ class RecordChecks(unittest.TestCase):
         self.assertTrue(final["ok"] and final["label"] == result["target"])
         self.assertEqual(final["source"], "basket_camera_rgbd")
         self.assertEqual(final["stamp_s"], result["handoff_s"])
+        cargo = result.get("basket_verification", {})
+        if cargo.get("method") == "aruco_oblique_rgbd_v1":
+            import cv2
+            from types import SimpleNamespace
+            from cargo_vision import observe
+            rgb = cv2.cvtColor(cv2.imread(str(folder / cargo["rgb_file"])), cv2.COLOR_BGR2RGB)
+            depth = np.load(folder / cargo["depth_file"], allow_pickle=False)
+            selected = None
+            if "qwen" in result:
+                selected = SimpleNamespace(confirmed_label=pickup["label"], picked=pickup,
+                                           removal_ok=result["qwen"]["removal_ok"])
+            replay, _ = observe(rgb, depth, result["target"], fovy=cargo["fovy_deg"], selector=selected)
+            self.assertTrue(cargo["ok"] and replay["ok"])
+            self.assertEqual(replay["label"], cargo["label"])
+            self.assertEqual(cargo["stamp_s"], result["handoff_s"])
+            np.testing.assert_allclose(replay["center_basket_xy_m"], cargo["center_basket_xy_m"], atol=1e-8)
+            self.assertTrue(cargo["basket_pose"]["ok"])
+            self.assertGreaterEqual(len(cargo["basket_pose"]["ids"]), 2)
+            for key in ("camera_from_basket_rotation", "camera_from_basket_translation_m"):
+                np.testing.assert_allclose(replay["basket_pose"][key], cargo["basket_pose"][key], atol=1e-8)
 
     def check_slam(self, record, result, rows, center):
         """Rebuild the grid, A* decisions and velocity commands without physics."""

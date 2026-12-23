@@ -14,8 +14,11 @@ class HandoffDisplay:
     laser_frame = None
 
     def __init__(self, stack, model, data, output, args):
+        from camera_models import CameraModels
+
         self.stack = stack
         self.model, self.data, self.args = model, data, args
+        self.camera_models = CameraModels(model)
         self.renderer = stack.enter_context(mujoco.Renderer(model, height=480, width=640))
         self.start_sim, self.start_wall = float(data.time), time.monotonic()
         self.viewer = self.video = self.basket_frame = None
@@ -37,6 +40,8 @@ class HandoffDisplay:
 
     def render(self, camera):
         self.renderer.update_scene(self.data, camera=camera)
+        # Sensor capture uses visual_loading.capture and never this display overlay.
+        self.camera_models.append(self.renderer.scene, self.data, exclude=camera, labels=False)
         return self.renderer.render()
 
     def update(self, state, action, evidence, *, final=False):
@@ -60,7 +65,7 @@ class HandoffDisplay:
                     self.viewer.cam.fixedcamid = self.model.camera(name).id
                 self.showing_mount = close_up
             self.viewer.set_texts((None, None, f"{state}  |  {action}\n{self.inset_title}",
-                                   f"{self.args.target.upper()}  /  {self.args.bed}\n{evidence}"))
+                                   f"{getattr(self.args, 'medicine', self.args.target).upper()}  /  {self.args.bed}\n{evidence}"))
             if self.basket_frame is not None:
                 if action == "carry" and self.inset_title == "WRIST CAMERA":
                     width = min(640, self.viewer.viewport.width // 2, self.viewer.viewport.height)
@@ -78,6 +83,11 @@ class HandoffDisplay:
                             images.append((mujoco.MjrRect(0, 0, w, h), cv2.resize(
                                 self.laser_frame, (w, h), interpolation=cv2.INTER_AREA)))
                     self.viewer.set_images(images)
+            with self.viewer.lock():
+                self.viewer.user_scn.ngeom = 0
+                active = (self.model.camera(self.viewer.cam.fixedcamid).name
+                          if self.viewer.cam.type == mujoco.mjtCamera.mjCAMERA_FIXED else None)
+                self.camera_models.append(self.viewer.user_scn, self.data, exclude=active)
             self.viewer.sync()
             if final:
                 until = time.monotonic() + 1.2
@@ -102,7 +112,7 @@ class HandoffDisplay:
             scale *= min(1., 206 / max(1, width))
             cv2.putText(side, text, (9, y), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 1, cv2.LINE_AA)
         line(self.title, 30)
-        line(self.args.target.upper() + "    " + self.args.bed, 61)
+        line(getattr(self.args, 'medicine', self.args.target).upper() + "    " + self.args.bed, 61)
         line(label, 111, (200, 201, 200), .42)
         if inset is not None:
             inset = cv2.resize(inset, (224, 168), interpolation=cv2.INTER_AREA)

@@ -20,15 +20,102 @@ def capture(renderer, data, camera):
     return rgb, depth
 
 
-def inspect(model, data, renderer, target, mode):
+def inspect(model, data, renderer, target, mode, *, selector=None, record_to=None):
+    if selector is not None and mode == "pickup":
+        return inspect_wrist(model, data, selector)
     name = "pharmacy_camera" if mode == "pickup" else "basket_camera"
     camera = model.camera(name)
     # Static calibration in the camera's parent frame, never its world state.
     rgb, depth = capture(renderer, data, name)
-    obs, marked = bottles.observe(rgb, depth, target, origin=camera.pos.copy(), fovy=float(camera.fovy[0]),
-                                  floor_z=station.TABLE_Z if mode == "pickup" else 0., mode=mode)
+    if selector is None:
+        if mode == "basket":
+            from cargo_vision import observe
+            obs, marked = observe(rgb, depth, target, fovy=float(camera.fovy[0]))
+        else:
+            obs, marked = bottles.observe(rgb, depth, target, origin=camera.pos.copy(),
+                                         fovy=float(camera.fovy[0]), floor_z=station.TABLE_Z, mode=mode)
+    else:
+        from fixed_sensing import inspect_frame
+        obs, marked = inspect_frame(model, data, renderer, selector, mode, rgb, depth,
+                                    camera.pos.copy(), float(camera.fovy[0]))
     obs.update(stamp_s=float(data.time), source=name+"_rgbd")
+    if record_to is not None:
+        rgb_file = record_to.with_name(record_to.name + "_rgb.png")
+        depth_file = record_to.with_name(record_to.name + "_depth_m.npy")
+        save_rgb(rgb_file, rgb)
+        np.save(depth_file, depth, allow_pickle=False)
+        obs.update(rgb_file=rgb_file.name, depth_file=depth_file.name, fovy_deg=float(camera.fovy[0]))
     return obs, marked
+
+
+def wrist_calibration(model, data):
+    """Hand-eye calibration and measured robot FK; no object or camera world state."""
+    pinch = data.site("grip_pinch")
+    axes = pinch.xmat.reshape(3, 3)
+    # MuJoCo rendering axes are right/up/back; tray_vision uses right/down/forward.
+    return dict(camera=tv.WRIST, origin=(pinch.xpos + axes @ tv.WRIST_OFFSET).tolist(),
+                rotation=(axes @ np.diag([1., -1., -1.])).tolist(),
+                fovy=float(model.camera(tv.WRIST).fovy[0]), stamp_s=float(data.time),
+                extrinsics_source="robot_forward_kinematics_and_hand_eye_calibration",
+                pinch_position_m=pinch.xpos.tolist(), pinch_rotation=axes.tolist())
+
+
+def observe_table(model, data, result, monitor):
+    """Move the real wrist to a calibrated view of the known work surface."""
+    arm = Arm(model, data, None, monitor)
+    # No payload contact is allowed before choosing and approaching the target.
+    arm.forbidden |= arm.payloads
+    pinch = data.site("grip_pinch")
+    park_pose = (pinch.xpos.copy(), pinch.xmat.reshape(3, 3).copy(),
+                 data.qpos[arm.qaddr].copy())
+    xmin, xmax, ymin, ymax = station.PICK_BOUNDS
+    look_at = np.array([(xmin+xmax)/2, (ymin+ymax)/2, station.TABLE_Z+.04])
+    eye = np.array([0., .70, .65])
+    forward = look_at-eye
+    forward /= np.linalg.norm(forward)
+    right = np.cross(forward, [0., 0., 1.])
+    right /= np.linalg.norm(right)
+    axes = np.column_stack([right, np.cross(forward, right), forward])
+    point = eye-axes @ tv.WRIST_OFFSET
+    info = result["observation_motion"] = dict(stages=arm.stages, success=False,
+        camera=tv.WRIST, pose_source="known_work_surface_and_hand_eye_calibration",
+        desired_eye_world_m=eye.tolist(), look_at_world_m=look_at.tolist(),
+        original_park_world_m=park_pose[0].tolist(), failure_reason=None)
+    try:
+        arm.move("wrist_table_observation", point, axes, 2.)
+        arm.begin("observation_settle")
+        arm.hold(.18)
+        arm.end()
+        mujoco.mj_forward(model, data)
+        info.update(success=True, calibration=wrist_calibration(model, data))
+    except MotionFailure as exc:
+        info["failure_reason"] = str(exc)
+        if arm.stage and not arm.stage["success"]:
+            arm.stage.update(failure_reason=str(exc), end_s=float(data.time))
+        raise
+    return park_pose
+
+
+def inspect_wrist(model, data, selector):
+    """Use the same wrist RGB-D exposure for candidate geometry and Qwen labels."""
+    from run_handoff import write_json
+    pose = wrist_calibration(model, data)
+    with mujoco.Renderer(model, height=960, width=1280) as renderer:
+        rgb, depth = capture(renderer, data, tv.WRIST)
+    save_rgb(selector.output / "pickup_rgb.png", rgb)
+    np.save(selector.output / "pickup_depth_m.npy", depth, allow_pickle=False)
+    write_json(selector.output / "pickup_calibration.json", pose)
+    candidate = selector.choose(rgb, depth, pose)
+    obs = dict(ok=False, label=None, candidates=selector.ordered, reason=selector.status,
+               source="wrist_camera_rgbd", stamp_s=pose["stamp_s"],
+               position_source="wrist_depth_and_robot_hand_eye_calibration")
+    if candidate is not None:
+        label = selector.confirmed_label
+        obs.update(candidate)
+        obs.update(ok=True, reason="ok", label=label, close_yaw_world_rad=0.,
+                   grasp_world_m=[*candidate["center_xy_m"], station.TABLE_Z+bottles.GRASP_Z[label]],
+                   height_source="known_table_and_class_grip_band")
+    return obs, selector.input_frame
 
 
 def view_tray(data, show, output, result, camera, name, log_view):
@@ -61,7 +148,7 @@ def target_point(first, last, label):
     return np.asarray(last["floor_world_m"]) + normal * (bottles.GRASP_Z[label] + .010)
 
 
-def load(model, data, show, output, result, obs, monitor, scenario, log_view):
+def load(model, data, show, output, result, obs, monitor, scenario, log_view, *, park_pose=None):
     label = obs["label"]
     grasp = np.array(obs["grasp_world_m"])
     arm = Arm(model, data, None, monitor)
@@ -71,6 +158,8 @@ def load(model, data, show, output, result, obs, monitor, scenario, log_view):
     try:
         first = view_tray(data, show, output, result, tv.FIXED, "tray_initial", log_view)
         pre, axes = arm.pick(grasp, obs["close_yaw_world_rad"])
+        if park_pose is not None:
+            arm.park_pose = park_pose
         current = view_tray(data, show, output, result, tv.FIXED, "tray_recheck", log_view)
         if not tv.agree(first, current):
             raise MotionFailure("TRAY_MOVED_OR_UNCERTAIN")

@@ -8,6 +8,7 @@ import numpy as np
 import go1
 import station
 import tray_vision as tv
+from carrier_mount import add_basket_support, add_carrier_sensors
 
 DOCK = (.54, .02)
 INNER = (.111, .086)
@@ -41,6 +42,7 @@ def add_tray(trunk, offset=(0., 0., 0.), yaw=0.):
                           quat=[math.cos(yaw/2), 0, 0, math.sin(yaw/2)])
     tray.add_geom(name="rack", type=BOX, size=[.097, .061, .011], pos=[0, 0, -.020],
                   mass=.075, rgba=DEEP)
+    add_basket_support(tray)
     tray.add_geom(name="basket_floor", type=BOX, pos=[0, 0, -.005], size=[.119, .094, .005],
                   mass=.134, rgba=[.58, .75, .76, 1], friction=[1.3, .008, .001],
                   priority=2, solref=[.006, 1.], condim=4)
@@ -63,7 +65,6 @@ def add_tray(trunk, offset=(0., 0., 0.), yaw=0.):
     # The parent Go1 class has a 1 mm contact envelope for the legs.
     for geom in tray.geoms:
         geom.margin = 0.
-    tray.add_camera(name="basket_camera", pos=[0, 0, .44], fovy=47)
 
 
 def add_cameras(spec):
@@ -111,6 +112,7 @@ def build_spec(offset=(0., 0., 0.), yaw=0., *, fixture="normal"):
     bottles.add_bottles(spec)
     trunk = go1.add_go1(spec, DOCK)
     add_tray(trunk, offset, yaw)
+    add_carrier_sensors(trunk)
     add_cameras(spec)
     if fixture == "markers-hidden":
         for geom in spec.body("basket").geoms:
@@ -123,7 +125,7 @@ def build_spec(offset=(0., 0., 0.), yaw=0., *, fixture="normal"):
     return spec
 
 
-def reset(model, seed, *, not_docked=False):
+def reset(model, seed, *, not_docked=False, distractors=0):
     import bottles
     data = mujoco.MjData(model)
     for name, value in zip(station.ARM_AXES, (0., -np.pi/2, np.pi/2, -np.pi/2, -np.pi/2, 0.)):
@@ -133,6 +135,9 @@ def reset(model, seed, *, not_docked=False):
     if not_docked:
         data.joint("go1_free").qpos[0] += .09
     bottles.reset_bottles(model, data, seed)
+    if distractors:
+        from sorting_scene import shuffle
+        shuffle(data, seed, distractors)
     mujoco.mj_forward(model, data)
     mujoco.mj_step(model, data, nstep=200)
     mujoco.mj_forward(model, data)

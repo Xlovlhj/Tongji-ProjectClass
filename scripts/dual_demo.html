@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='10' fill='%230d1219'/%3E%3Cpath fill='%23c2fa76' d='M15 4h12v11h11v12H27v11H15V27H4V15h11z'/%3E%3C/svg%3E">
+<title>病房配送 · 机器人控制台</title>
+<style>/*__WARD_CSS__*/</style>
+</head>
+<body>
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+ <symbol id="i-scope" viewBox="0 0 24 24"><path d="M3 8V4a1 1 0 011-1h4m8 0h4a1 1 0 011 1v4M3 16v4a1 1 0 001 1h4m8 0h4a1 1 0 001-1v-4"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M4 14v6h6m-6 0 7-7"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 115 1c-.5 1.5-2.5 1.5-2.5 3m0 3v.15"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+ <symbol id="i-basket" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5L2 9zm4 0 4-6m8 6-4-6M9 13l.5 3m5.5-3-.5 3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 011.5-.85l13 8a1 1 0 010 1.7l-13 8A1 1 0 016 20z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.2"/></symbol>
+ <symbol id="i-again" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 118 10M3 4v6h6"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 118.5 11M4 4v6h5m5.5 0h-4v3h2.25a1.8 1.8 0 010 3.6H10.5" /></symbol>
+ <symbol id="i-forward" viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 10-8.5 11M20 4v6h-5m-1.5 0h-4v3h2.25a1.8 1.8 0 010 3.6H9.5"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5 10-10" stroke-width="2.4"/></symbol>
+ <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M8 4.5h8V2H8zM9 4.5V7C9 8.5 6 8.5 6 11v9a1.5 1.5 0 001.5 1.5h9A1.5 1.5 0 0018 20v-9c0-2.5-3-2.5-3-4V4.5M10 15h4m-2-2v4"/></symbol>
+ <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16M2 16h20m0 4V10a2 2 0 00-2-2h-9v8M2 13h9"/><circle cx="6.5" cy="9" r="2"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 012 2v10a2 2 0 01-2 2h-8l-5 3v-3H5a2 2 0 01-2-2V6a2 2 0 012-2zm2 5h10M7 13h6"/></symbol>
+ <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9-1h7" stroke-width="2.4"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9zm9-1v6m3-3h-6"/></symbol>
+ <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+ <symbol id="i-speed" viewBox="0 0 24 24"><path d="M3.5 18a9.5 9.5 0 1117 0M12 14l5-5M5 13h1m2-5L7 7m5-1V5"/><circle cx="12" cy="14" r="1.35"/></symbol>
+ <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h10a3 3 0 010 6H6a3 3 0 000 6h10"/></symbol>
+ <symbol id="i-signal" viewBox="0 0 24 24"><path d="M3 20v-3m6 3v-7m6 7V9m6 11V5" stroke-width="2.8"/></symbol>
+ <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 6-6 4 4 2-2 5 5"/><circle cx="15.5" cy="8.5" r="1"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></symbol>
+ </defs>
+</svg>
+<header class="mast"><div class="outer">
+ <div class="identity">
+  <svg viewBox="0 0 42 42" class="logo" aria-hidden="true"><path fill="currentColor" d="M15 2h12v13h13v12H27v13H15V27H2V15h13z"/><path fill="#0d1219" d="m12 25 7-12h13L19 30l2.8-8.5z"/></svg>
+  <div><strong>病房配送</strong><span>WARD DELIVERY</span></div>
+ </div>
+ <div class="byline">机器人智能控制 <span>/</span> D 组</div>
+ <div class="spacer"></div>
+ <div id="network"><svg class="ic"><use href="#i-signal"/></svg><span id="mode">正在连接</span></div>
+ <button class="icon" id="help" title="操作说明" aria-label="操作说明"><svg class="ic"><use href="#i-help"/></svg></button>
+ <button class="icon" id="full" title="全屏展示" aria-label="全屏展示"><svg class="ic"><use href="#i-full"/></svg></button>
+</div></header>
+<main class="outer">
+ <form id="planner" hidden>
+  <label class="picker" title="选择抓取物品"><svg class="ic"><use href="#i-bottle"/></svg><select id="item" aria-label="抓取物品"><option>片剂瓶</option><option selected>糖浆瓶</option><option>滴眼液瓶</option></select><svg class="ic down"><use href="#i-down"/></svg></label>
+  <label class="picker" title="选择目的地"><svg class="ic"><use href="#i-bed"/></svg><select id="bed" aria-label="目的地"><option>1号床</option><option selected>2号床</option></select><svg class="ic down"><use href="#i-down"/></svg></label>
+  <label class="instruction"><svg class="ic"><use href="#i-prompt"/></svg><input id="orderInput" maxlength="100" autocomplete="off" aria-label="任务指令" value="把糖浆瓶送到2号床" placeholder="请输入配送指令，例如 把滴眼液送到1号床" required><kbd>↵</kbd></label>
+  <button id="send" type="submit"><svg class="ic"><use href="#i-play"/></svg><span>开始任务</span></button>
+ </form>
+ <div id="error" role="alert" hidden></div>
+ <section class="runline">
+  <div class="headline"><div class="modeTag" id="status">待命</div><h1 id="order">等待配送指令</h1></div>
+  <nav id="nav" aria-label="任务阶段"></nav>
+ </section>
+ <div class="screen">
+  <button class="cam primary" data-show="wrist" aria-label="放大腕部画面">
+   <span class="empty">等待腕部画面</span><img id="wrist" alt="腕部 RGB-D" hidden>
+   <svg id="target" viewBox="0 0 1280 960" hidden aria-hidden="true"><path id="focusRect"/><path id="callLine"/><g id="callTag"><rect width="228" height="62" rx="14"/><text id="callText" x="114" y="42" text-anchor="middle"></text></g></svg>
+   <span class="glass"><svg class="ic"><use href="#i-scope"/></svg><span id="feed">腕部相机</span><em>01</em></span>
+   <span class="zoom"><svg class="ic"><use href="#i-zoom"/></svg></span>
+   <span class="lower"><span class="dot"></span><span id="visionLabel">UR5e</span></span>
+  </button>
+  <button class="cam overhead" data-show="topView" aria-label="放大顶部画面">
+   <span class="empty">等待仿真场景</span><img id="topView" alt="顶部展示视角" hidden>
+   <span class="glass"><svg class="ic"><use href="#i-layers"/></svg>顶部视角<em>仅展示</em></span>
+   <span class="zoom"><svg class="ic"><use href="#i-zoom"/></svg></span>
+   <span class="lower"><span id="action">等待场景加载</span><span id="clock"></span></span>
+  </button>
+  <button class="cam secondary" data-show="dog" aria-label="放大狗背相机画面">
+   <span class="empty">等待背筐画面</span><img id="dog" alt="机器狗背筐相机" hidden>
+   <span class="glass"><svg class="ic"><use href="#i-basket"/></svg>狗背相机<em>02</em></span>
+   <span class="zoom"><svg class="ic"><use href="#i-zoom"/></svg></span>
+  </button>
+  <button class="cam map" data-show="chart" aria-label="放大 SLAM 地图">
+   <span id="waiting"><span class="radar"><span></span></span><span class="legend"><strong>等待放行</strong><span>装筐后开始建图</span></span></span>
+   <canvas id="chart" width="1000" height="700" hidden></canvas>
+   <span class="glass"><svg class="ic"><use href="#i-route"/></svg>SLAM 建图<em>A*</em></span>
+   <span class="zoom"><svg class="ic"><use href="#i-zoom"/></svg></span>
+   <span id="mapHint" class="lower" hidden><span>行走轨迹</span><span>规划路径</span></span>
+  </button>
+ </div>
+ <section class="transport">
+  <div class="timeline">
+   <div class="transportKeys">
+    <button class="icon" id="again" title="从头播放" aria-label="从头播放"><svg class="ic"><use href="#i-again"/></svg></button>
+    <button class="icon" id="minus" title="后退 5 秒" aria-label="后退 5 秒"><svg class="ic"><use href="#i-back"/></svg></button>
+    <button id="play" aria-label="播放" title="播放 / 暂停"><svg class="ic"><use href="#i-play"/></svg></button>
+    <button class="icon" id="plus" title="前进 5 秒" aria-label="前进 5 秒"><svg class="ic"><use href="#i-forward"/></svg></button>
+   </div>
+   <span class="liveInfo"><span class="dot"></span><span id="liveMessage">实时仿真</span></span>
+   <span id="time">00:00.0</span>
+   <div id="rail"><div id="ticks"></div><input type="range" id="seek" min="0" value="0" step=".001" aria-label="回放进度"></div>
+   <span id="duration">00:00.0</span>
+  </div>
+  <div class="speedBar" id="speedBar">
+   <span class="speedLabel"><svg class="ic"><use href="#i-speed"/></svg><span id="speedName">倍速</span></span>
+   <button type="button" class="smallStep" id="slower" aria-label="减慢 0.1 倍">−</button>
+   <input type="range" min="0" max="1000" step="1" id="scale" aria-label="调节倍速" title="向左减速，向右加速">
+   <button type="button" class="smallStep" id="faster" aria-label="加快 0.1 倍">+</button>
+   <label class="number" title="可输入 0.10 至 4.00"><input id="rate" type="number" inputmode="decimal" aria-label="自定义倍速" min="0.1" max="4" step="0.01" value="1.00"><b>×</b></label>
+   <button id="reset" title="回到实时速度" aria-label="恢复一倍速">1×</button>
+  </div>
+ </section>
+ <section class="logs">
+  <article class="qwen">
+   <div class="bar"><h2><svg class="ic"><use href="#i-spark"/></svg>千问识别</h2>
+    <span class="mini" id="model">Qwen3-VL-Plus</span><span class="spacer"></span>
+    <button id="details" disabled title="查看发送给千问的实际图片"><svg class="ic"><use href="#i-image"/></svg>输入图</button>
+    <button id="json" aria-pressed="false" title="切换 JSON 返回"><svg class="ic"><use href="#i-code"/></svg>JSON</button>
+   </div>
+   <div id="labels"></div>
+   <pre id="response" hidden>等待识别</pre>
+   <div id="replySummary"><span id="choice">等待腕部相机拍摄药台</span><span id="latency"></span></div>
+  </article>
+  <article class="evidence">
+   <div class="bar"><h2><svg class="ic"><use href="#i-pulse"/></svg><span id="focus">任务状态</span></h2><span class="spacer"></span><span id="badge"></span></div>
+   <div class="metrics" id="metrics"></div><p id="desc">选择药品和床位，或直接输入配送指令。</p>
+  </article>
+  <article class="terminal">
+   <div class="bar"><h2><svg class="ic"><use href="#i-terminal"/></svg>运行终端</h2><span class="spacer"></span><span id="logmode">EVENT LOG</span>
+   <button id="openLog" title="展开终端" aria-label="展开终端"><svg class="ic"><use href="#i-zoom"/></svg></button></div>
+   <pre id="terminal"></pre>
+  </article>
+ </section>
+ <footer><span><span class="dot"></span>MuJoCo　/　UR5e + 2F-85　/　Go1</span><span id="notice">仅限教学仿真</span></footer>
+</main>
+<dialog id="modal"><div class="bar"><h2>发送给千问的腕部编号图</h2><button id="close" class="icon" aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button></div><img id="original" alt="千问实际输入"><div id="answers"></div><p id="explain"></p></dialog>
+<dialog id="zoom"><div class="bar"><h2 id="zoomCaption"></h2><button class="icon" id="shut" aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button></div><img id="large" alt="放大画面"><canvas id="bigMap" width="1000" height="700" hidden></canvas></dialog>
+<dialog id="consoleLog"><div class="bar"><h2>运行终端</h2><button class="icon dismiss" aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button></div><pre id="history"></pre></dialog>
+<dialog id="guide">
+ <div class="bar"><h2>使用控制台</h2><button class="icon dismiss" aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button></div>
+ <h3>启动仿真</h3><p>在在线控制台中选择一种药瓶和床位，或输入“把糖浆瓶送到2号床”。一次只运行一单。请勿输入真实患者信息。离线回放不调用千问。</p>
+ <h3>调整速度</h3><p>拖动滑条、用加减键微调，或输入 0.10 到 4.00 的数字后按回车。按 1× 可立即恢复正常速度。网页会记住你上次设置的倍速。</p>
+ <p>1× 以仿真时钟每秒前进 1 秒为目标。模型推理和场景加载需要额外时间。高倍速受机器性能限制。回放依据仿真时间，跳过联网等待。</p>
+ <h3>查看过程</h3><p>点击画面放大，按 Esc 退出。顶部视角仅供展示。两台感知相机位于机械臂腕部和机器狗背部。SLAM 图中的青色实线是估计轨迹，黄色虚线是规划路径。</p>
+ <h3>回放快捷键</h3><p><kbd>空格</kbd> 播放或暂停　 <kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒　 <kbd>1</kbd> 恢复 1×</p>
+</dialog>
+<script type="application/json" id="data">__RECORD__</script>
+<script>/*__WARD_JS__*/</script>
+</body></html>

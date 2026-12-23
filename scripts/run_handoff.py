@@ -19,7 +19,7 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def make_model(seed, scenario, result, objects=None):
+def make_model(seed, scenario, result, objects=None, *, sorting=None):
     """Installation variation is a fixture input only, never a localization input."""
     import dispensary
     rng = random.Random(seed+301)
@@ -34,6 +34,9 @@ def make_model(seed, scenario, result, objects=None):
         if result.get("navigation") == "slam":
             from laser_slam import add_sensors
             add_sensors(spec)
+    if sorting is not None:
+        from sorting_scene import install
+        install(spec, sorting)
     return spec.compile()
 
 
@@ -64,9 +67,19 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
     from handoff_station import arm_clearance
     from hospital import GOALS
 
+    sorting = getattr(args, "distractors", None)
     if model is None:
-        model = make_model(args.seed, args.scenario, result)
-    data = dispensary.reset(model, args.seed, not_docked=args.scenario == "not-docked")
+        model = make_model(args.seed, args.scenario, result, sorting=sorting)
+    selector = getattr(args, "qwen_selector", None)
+    result["target_pose_source"] = "wrist_camera_rgbd" if selector is not None else "pharmacy_camera_rgbd"
+    if selector is not None:
+        selector.prepare(model, result, output)
+    data = dispensary.reset(model, args.seed, not_docked=args.scenario == "not-docked",
+                            distractors=sorting or 0)
+    lift_audit = None
+    if selector is not None:
+        from sorting_scene import LiftAudit
+        lift_audit = LiftAudit(data, sorting or 0)
     result["initial_conditions_evaluation_only"] = {
         c: data.body("box_"+c).xpos.tolist() for c in bottles.COLORS}
     truth = result["initial_conditions_evaluation_only"][args.target]
@@ -90,7 +103,11 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
 
     with ExitStack() as stack:
         show = (display_class or HandoffDisplay)(stack, model, data, output, args)
-        initial_frame, show.basket_frame = visual_loading.inspect(model, data, show.renderer, args.target, "basket")
+        def inspect(target, mode, *, record_name=None):
+            return visual_loading.inspect(model, data, show.renderer, target, mode, selector=selector,
+                                          record_to=output / record_name if record_name else None)
+
+        initial_frame, show.basket_frame = inspect(args.target, "basket", record_name="basket_before")
         result["initial_basket"] = initial_frame
         save_rgb(output / "basket_before.png", show.basket_frame)
         save_rgb(output / "overview_before.jpg", show.render("overview"))
@@ -98,6 +115,8 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
         def step_gate(action, arm_status, *, frame=None, arm_error=None):
             nonlocal last_action, dock, clear, next_dock_log, next_preview
             now = float(data.time)
+            if lift_audit is not None:
+                lift_audit.sample(data)
             if on_sample is not None:
                 on_sample(action, data)
             dock = dispensary.dock_sample(model, data)
@@ -126,7 +145,8 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
             if old != gate.state or changed:
                 print(f"{now:6.2f} s   {gate.state:10}  {action}", flush=True)
             if (args.view or args.video) and gate.state == "LOADING" and now >= next_preview:
-                if action in ("approach", "test_lift", "wrist_inspection", "lower"):
+                if action in ("wrist_table_observation", "observation_settle", "approach",
+                              "test_lift", "wrist_inspection", "lower"):
                     show.basket_frame = show.render("wrist_camera")
                     show.inset_title = "WRIST CAMERA"
                 elif action in ("release", "retreat", "clear_basket", "park_arm"):
@@ -136,18 +156,46 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
             evidence = gate.last_rejection or (newest["reason"] if newest else "")
             show.update(gate.state, action, evidence)
 
+        def log_view(name, view):
+            result["tray_error_evaluation_only"][name] = tray_error(data, view)
+
+        def monitor(action, m, d):
+            nonlocal max_rise
+            if action in ("test_lift", "verify_lift"):
+                contacts = {pads.get(b if a == target_geom else a) for a, b in d.contact.geom
+                            if target_geom in (a, b)}
+                if "left" in contacts and "right" in contacts:
+                    max_rise = max(max_rise, float(d.body("box_"+args.target).xpos[2])-truth[2])
+            if args.scenario == "dock-lost" and action == "pregrasp":
+                d.body("go1_trunk").xfrc_applied[1] = 120.
+            step_gate(action, "running")
+            if gate.state == "FAILED":
+                raise MotionFailure(gate.failure_reason)
+            if args.scenario == "arm-in-way" and action == "retreat":
+                raise MotionFailure("FIXTURE_PAUSE_AFTER_RELEASE")
+
         while gate.state == "WAIT_DOCK":
             step_gate("hold_position", "idle")
             if gate.state == "WAIT_DOCK":
                 mujoco.mj_step(model, data)
 
+        park_pose = None
+        if gate.state == "LOADING" and selector is not None:
+            try:
+                park_pose = visual_loading.observe_table(model, data, result, monitor)
+            except MotionFailure as exc:
+                step_gate("observation_failed", "failed", arm_error=str(exc))
+
         if gate.state == "LOADING":
             color = args.target
             if args.scenario == "wrong-box":
                 color = bottles.COLORS[(bottles.COLORS.index(color) + 1) % len(bottles.COLORS)]
-            obs, marked = visual_loading.inspect(model, data, show.renderer, color, "pickup")
+            obs, marked = inspect(color, "pickup")
             result["pickup_vision"] = obs
             save_rgb(output / "pickup_detection.png", marked)
+            if selector is not None:
+                show.basket_frame, show.inset_title = marked, "QWEN / WRIST RGB-D"
+                show.update(gate.state, "wrist_recognition", obs["reason"])
             if not obs["ok"]:
                 step_gate("pickup_failed", "failed", arm_error=obs["reason"])
             else:
@@ -155,25 +203,8 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
                     xy_error_mm=1000*math.dist(obs["grasp_world_m"][:2], truth[:2]),
                     z_error_mm=1000*abs(obs["grasp_world_m"][2] - truth[2] - bottles.GRASP_Z[args.target]))
 
-                def log_view(name, view):
-                    result["tray_error_evaluation_only"][name] = tray_error(data, view)
-
-                def monitor(action, m, d):
-                    nonlocal max_rise
-                    if action in ("test_lift", "verify_lift"):
-                        contacts = {pads.get(b if a == target_geom else a) for a, b in d.contact.geom
-                                    if target_geom in (a, b)}
-                        if "left" in contacts and "right" in contacts:
-                            max_rise = max(max_rise, float(d.body("box_"+args.target).xpos[2])-truth[2])
-                    if args.scenario == "dock-lost" and action == "pregrasp":
-                        d.body("go1_trunk").xfrc_applied[1] = 120.
-                    step_gate(action, "running")
-                    if gate.state == "FAILED":
-                        raise MotionFailure(gate.failure_reason)
-                    if args.scenario == "arm-in-way" and action == "retreat":
-                        raise MotionFailure("FIXTURE_PAUSE_AFTER_RELEASE")
-
-                arm = visual_loading.load(model, data, show, output, result, obs, monitor, args.scenario, log_view)
+                arm = visual_loading.load(model, data, show, output, result, obs, monitor,
+                                          args.scenario, log_view, park_pose=park_pose)
                 paused = arm["released"] and arm["failure_reason"] == "FIXTURE_PAUSE_AFTER_RELEASE"
                 if gate.state != "FAILED":
                     step_gate("pause_over_basket" if paused else "load_finished",
@@ -186,21 +217,22 @@ def run_trial(args, output, result, *, model=None, display_class=None, on_handof
             mujoco.mj_step(model, data)
             obs = None
             if data.time + 1e-9 >= next_frame:
-                obs, show.basket_frame = visual_loading.inspect(model, data, show.renderer, args.target, "basket")
+                obs, show.basket_frame = inspect(args.target, "basket")
                 obs["round_id"] = gate.round_id
                 checks.append(obs)
                 newest = obs
                 next_frame = float(data.time) + .10
             step_gate("check_handoff", "done", frame=obs)
 
+        if lift_audit is not None:
+            result["sorting_evaluation_only"] = lift_audit.report()
+            write_json(output / "qwen_decision.json", selector.info)
         result["gate"] = gate.receipt()
         result["grasp_evaluation_only"] = dict(max_held_rise_m=max_rise, passed=max_rise >= .04)
         result["final_dock"] = dock
         result["final_arm_clearance"] = clear
-        if newest is None:
-            _, final_basket = visual_loading.inspect(model, data, show.renderer, args.target, "basket")
-        else:
-            final_basket = show.basket_frame
+        result["basket_verification"], final_basket = inspect(
+            args.target, "basket", record_name="basket_verification")
         save_rgb(output / "basket_final.png", final_basket)
         save_rgb(output / "overview_final.jpg", show.render("overview"))
         result["released"] = gate.state == "RELEASED"

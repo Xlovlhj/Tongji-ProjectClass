@@ -5,13 +5,14 @@ import math
 import cv2
 import mujoco as mj
 import numpy as np
+from carrier_mount import LIDAR_X, LIDAR_Z
 
 
 BEAMS = 360
 SCAN_PERIOD = .1
 MAX_RANGE = 6.
-MOUNT_X = .22
-MOUNT_Z = .205
+MOUNT_X = LIDAR_X
+MOUNT_Z = LIDAR_Z
 RANGE_STD = .003
 VELOCITY_STD = .015
 GYRO_STD = .006
@@ -33,13 +34,6 @@ def add_sensors(spec):
     for name, kind in (("local_speed", mj.mjtSensor.mjSENS_VELOCIMETER),
                        ("local_gyro", mj.mjtSensor.mjSENS_GYRO)):
         spec.add_sensor(name=name, type=kind, objtype=mj.mjtObj.mjOBJ_SITE, objname="odom_sensor")
-    for z, radius, half, color in (
-            (.115, .009, .075, [.14, .20, .23, 1]),
-            (.19, .030, .009, [.12, .22, .25, 1]),
-            (.205, .026, .006, [.02, .70, .73, 1]),
-            (.216, .030, .005, [.14, .22, .26, 1])):
-        body.add_geom(type=mj.mjtGeom.mjGEOM_CYLINDER, group=1, pos=[MOUNT_X, 0., z],
-                      size=[radius, half, 0.], rgba=color, mass=0., contype=0, conaffinity=0)
 
 
 class _Sensors:

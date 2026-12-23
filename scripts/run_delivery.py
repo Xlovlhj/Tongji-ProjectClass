@@ -289,7 +289,8 @@ def record_delivery(args, folder=None):
                   scenario=args.scenario, output=str(folder.relative_to(ROOT)), passed=False, failure=None,
                   first_failure=None, timeline=[], released=False, motion_commanded=False, departed=False, loading_ok=False,
                   navigation_ok=False, manual_interventions=None if args.view else 0, automatic_retries=0,
-                  carrier_model="unitree_go1", target_pose_source="pharmacy_camera_rgbd",
+                  carrier_model="unitree_go1", target_pose_source=("wrist_camera_rgbd" if
+                      getattr(args, "qwen_selector", None) is not None else "pharmacy_camera_rgbd"),
                   placement_source="dock_and_wrist_aruco_rgbd",
                   navigation=mode,
                   navigation_source=("laser_slam_local_odometry" if mode == "slam" else "known_static_map_and_carrier_pose"),
@@ -305,7 +306,8 @@ def record_delivery(args, folder=None):
         "round_id", "target", "seed", "bed", "scenario", "carrier_model", "navigation", "obstacles_xyxy_m",
         "bed_centers_xy_m", "bed_radius_m", "timeout_s", "planner", "gait")})
     try:
-        model = make_model(args.seed, args.scenario, result, objects)
+        model = make_model(args.seed, args.scenario, result, objects,
+                           sorting=getattr(args, "distractors", None))
         result["physics_step_s"] = float(model.opt.timestep)
         handoff_args = argparse.Namespace(**vars(args))
         handoff_args.scenario = args.scenario if args.scenario in ("wrong-box", *VISION_FAILURES) else "normal"

@@ -8,7 +8,61 @@
 
 　　[查看激光扫描和 A* 改道](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam.mp4) · [封路停车回放](output/delivery/20261216T075039_606768Z_blocked_blue_BED_02_101/slam.mp4) · [2 号病房全程录像](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/delivery.mp4) · [1 号病房全程录像](output/delivery/20261216T074928_883607Z_normal_red_BED_01_4601/delivery.mp4) · [腕部相机安装位置](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/wrist_mount.jpg) · [药筐定位画面](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/tray_wrist.png) · [三种药瓶](output/bottles/20261216T070823_672853Z_rgbd/lineup.png) · [实验日志](logs/lab_journal/r2026-12-16_d-lidar-slam-astar.md)
 
-## 从项目根目录启动
+## 双相机网页演示
+
+　　[网页调速与实验日志](logs/lab_journal/r2026-12-23_console-speed.md) · [新版 1× 回放](output/dual_camera/20261223T073414_698390Z_101_BED_02/demo.html)
+
+　　实时任务和回放均可拖动倍速滑条、按加减键、输入 0.10 到 4.00 之间的数字后回车，或按 1× 复位。首次使用默认 1×，以后沿用浏览器保存值。1× 以每秒推进一个仿真秒为目标，模型等待另计，实际速度受主机负载约束。命令行可指定 `--speed 1.37`。旧页面须刷新以加载新控制台。
+
+　　在项目根目录运行 `python3 scripts/ward_console.py`，浏览器打开 [本机控制台](http://127.0.0.1:8765/)。选择片剂瓶、糖浆瓶或滴眼液瓶和 1、2 号床，或输入完整指令，点击“开始任务”。等待放行后查看激光建图。可点击画面放大，结束后支持选阶段、拖动、倍速和从头回放。页面只接受单个教学任务，不要输入个人信息。每轮识别调用一次云端千问，可能产生费用。
+
+　　服务仅监听 Linux 本机。远端电脑可通过 `ssh -N -L 8765:127.0.0.1:8765 用户名@Linux主机地址` 转发后打开相同地址。已建立转发时无需重复运行。网页固定用种子 101、三种白色封签和两件干扰物，便于比较不同指令。顶部画面只供观看，决策使用腕部与狗背 RGB-D、激光和本体反馈。到站距离由 SLAM 估计。
+
+　　[实测日志](logs/lab_journal/r2026-12-23_dual-camera-web.md) · [糖浆瓶到 2 号床](output/dual_camera/20261223T071319_107885Z_101_BED_02/demo.html) · [片剂瓶到 2 号床](output/dual_camera/20261223T071057_769243Z_101_BED_02/demo.html) · [滴眼液到 1 号床](output/dual_camera/20261223T070908_932524Z_101_BED_01/demo.html)
+
+```bash
+python3 scripts/ward_console.py
+python3 scripts/run_qwen.py --instruction "把糖浆瓶送到2号床" --seed 101 --colors white white white --distractors 2 --web
+```
+
+## 千问视觉选药（联网）
+
+当前默认使用 `qwen3-vl-plus`，可加 `--model qwen3.8-flash` 切回 Flash。两者不会自动互相重试。历史近景版见[同图测试与完整配送复核](logs/lab_journal/r2026-12-18_qwen_vl_plus.md)。
+
+　　在项目根目录执行下面的命令即可。程序自动读取本机已配置的 `~/.config/ward-qwen/api-key`，无需重新输入密钥，也无需重启终端。非空进程环境变量 `DASHSCOPE_API_KEY` 可覆盖文件中的密钥。密钥文件只读，不复制进项目、运行记录或版本库。每次选药最多调用一次云端视觉接口，消耗模型额度，可能产生费用。
+
+　　运行 `python3 scripts/run_qwen.py --check-key` 可只检查是否成功读取并显示来源，不显示密钥，不调用 API。文件缺失、不可读、为空或格式异常时会报错。显式使用 `--key-stdin` 时，只读取非交互标准输入。
+
+```bash
+python3 scripts/run_qwen.py --instruction "把滴眼液送到1号床" --seed 4601 --colors blue white red --view
+python3 scripts/run_qwen.py --instruction "把糖浆瓶送到2号床" --seed 101 --colors white white white --handoff-only
+```
+
+- 第一条执行完整配送。去掉 `--view` 即可离屏运行。第二条只验证选药、装筐与放行。加 `--video` 可录制仿真。
+- 指令明确写一种道具（片剂瓶、糖浆瓶、滴眼液瓶）与一个床位（1 号或 2 号）。`--colors` 顺序固定为片剂、糖浆、滴眼液，颜色取 red、blue、white，可重复。省略时由种子决定。改变的是顶部封签和标签色带，原瓶身和瓶盖材质保留。
+- 默认加入带盖罐和纸盒两件干扰物。腕部 RGB-D 先观察交接位，再从药台画面分割所有候选并编号。千问只接收带编号的 RGB 图和指令。
+- 由腕部深度拟合桌面和可见边界，从实测高度确定夹持带，并按手指间隙和接近方向选择闭合角。带药复测背筐，放下后腕部回看药台，狗背相机核验筐内物品。
+- 单轮保存在 `output/dual_camera/<运行编号>/`，包括 `pickup_rgb.png`、`pickup_rgb.npy`、`pickup_rgb.json`、`qwen_input.jpg`、`qwen_decision.json`、`result.json`、`trajectory.csv` 等。加 `--web` 录制并打包回放。
+
+## 查看感知相机与背筐安装
+
+　　当前千问入口和相机巡检只编译腕部与狗背相机。顶部展示使用 MuJoCo 自由视角，不改变传感器清单。
+
+　　`basket_camera` 已固定到狗背雷达上方的小支架，朝后下方观察药筐，旧的高杆顶视相机已移除。筐内检查从同帧 RGB-D 中检测四角 ArUco，估计筐相对于相机的位姿，再计算药瓶在筐内的位置；定位不读取仿真的筐真实位姿。相机内参仍使用仿真已知设置。
+
+　　背筐原本已刚性连接在狗躯干上，但底部可见支撑不足。现在补齐两条导轨和四个脚座，连接狗背与筐底架。雷达、相机安装件及筐支撑具有质量和碰撞，总增质量约 143 g，保持原筐高度和内部尺寸。
+
+　　在项目根执行以下命令，按 N、P 切换两个相机，按 A 返回总览。巡检不调用千问，输出位于 `output/environment_check/<运行编号>/`。
+
+```bash
+python3 scripts/view_cameras.py --view
+```
+
+　　[本轮相机清单](output/environment_check/20261223T070218_900812Z_cameras/cameras.json) · [两台相机外观](output/environment_check/20261223T070218_900812Z_cameras/all_cameras.png)
+
+## 历史对照入口 run_delivery.py
+
+　　以下旧版离线入口保留原相机与真值评分，供回归对照，不用于双相机验收。
 
 ```text
 python3 scripts/run_delivery.py --target blue --bed BED_02 --seed 101 --view

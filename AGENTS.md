@@ -31,6 +31,7 @@
 ## 3. 启动、讲解与报告
 
 - 启动和环境准备逻辑写入 `scripts/` 下的 Python 程序，在 README 提供从项目根目录可直接运行的 `python3 scripts/程序名.py` 命令。除非用户明确要求，避免编写或推荐 `.sh` 启动脚本。
+- 用户已将百炼 API Key 保存在本机 `~/.config/ward-qwen/api-key`。今后需要调用千问时，复用 `scripts/run_qwen.py` 的 `load_api_key()`，自动读取该文件，无需再次向用户索取密钥。显式的非空 `DASHSCOPE_API_KEY` 环境变量优先。此文件由用户既有配置管理，只读取，不复制到项目或日志，不输出密钥内容。盘内环境会重设 `XDG_CONFIG_HOME`，因此凭据路径使用 `Path.home() / ".config/ward-qwen/api-key"`。可用 `python3 scripts/run_qwen.py --check-key` 离线检查读取来源。
 - 用中文讲解时先给直观解释和例子，再展开各模块的术语、机制、输入输出、证据及适用条件，有必要时给出公式和推导。
 - 对话中的流程图默认自上而下。Mermaid 使用 `flowchart TD` 或 `flowchart TB`，纯文本每步一行，用向下箭头连接。
 - 所有实验日志、方案讨论和阶段汇总统一以 UTF-8 Markdown（`.md`）保存在 `logs/lab_journal/`。每次新增或重写条目时同步更新[日志目录](logs/lab_journal/README.md)，用相对路径链接项目书、数据和图片。

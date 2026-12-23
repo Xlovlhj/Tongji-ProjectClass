@@ -1,0 +1,728 @@
+{
+  "source": "RGB-D and visible fiducials only",
+  "manual_interventions": 0,
+  "fixture": "Simulator poses only construct bottle placements; no API requests",
+  "cases": {
+    "empty": {
+      "expected": "empty_basket",
+      "observation": {
+        "ok": false,
+        "label": null,
+        "target": "green",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": null,
+        "candidates": [],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "empty_basket",
+        "depth_measured_fraction": 1.0
+      },
+      "passed": true
+    },
+    "red": {
+      "expected": "correct_box",
+      "observation": {
+        "ok": true,
+        "label": "red",
+        "target": "red",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": [
+          0.0001452753779641012,
+          7.99720480868658e-08
+        ],
+        "candidates": [
+          {
+            "center_xy_m": [
+              0.0001452753779641012,
+              7.99720480868658e-08
+            ],
+            "center_px": [
+              319.5,
+              203.11111111111111
+            ],
+            "height_m": 0.07403118816941812,
+            "box_px": [
+              292,
+              193,
+              56,
+              79
+            ],
+            "area_px": 3948,
+            "label": "red"
+          }
+        ],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "correct_box",
+        "depth_measured_fraction": 1.0,
+        "inner_wall_clearance_m": 0.06099992002795191
+      },
+      "passed": true
+    },
+    "green": {
+      "expected": "correct_box",
+      "observation": {
+        "ok": true,
+        "label": "green",
+        "target": "green",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": [
+          0.00011481635567233904,
+          -1.278125034988001e-06
+        ],
+        "candidates": [
+          {
+            "center_xy_m": [
+              0.00011481635567233904,
+              -1.278125034988001e-06
+            ],
+            "center_px": [
+              319.5,
+              183.05741626794259
+            ],
+            "height_m": 0.0920312216697941,
+            "box_px": [
+              295,
+              176,
+              50,
+              95
+            ],
+            "area_px": 3793,
+            "label": "green"
+          }
+        ],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "correct_box",
+        "depth_measured_fraction": 1.0,
+        "inner_wall_clearance_m": 0.062998721874965
+      },
+      "passed": true
+    },
+    "blue": {
+      "expected": "correct_box",
+      "observation": {
+        "ok": true,
+        "label": "blue",
+        "target": "blue",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": [
+          0.0003222098051673209,
+          -5.325633577731521e-07
+        ],
+        "candidates": [
+          {
+            "center_xy_m": [
+              0.0003222098051673209,
+              -5.325633577731521e-07
+            ],
+            "center_px": [
+              319.5,
+              194.12820512820514
+            ],
+            "height_m": 0.0820312684201963,
+            "box_px": [
+              298,
+              190,
+              44,
+              79
+            ],
+            "area_px": 2686,
+            "label": "blue"
+          }
+        ],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "correct_box",
+        "depth_measured_fraction": 1.0,
+        "inner_wall_clearance_m": 0.06599946743664221
+      },
+      "passed": true
+    },
+    "two": {
+      "expected": "multiple_bottles",
+      "observation": {
+        "ok": false,
+        "label": null,
+        "target": "red",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": null,
+        "candidates": [
+          {
+            "center_xy_m": [
+              0.0560065195047455,
+              -5.903090990526259e-07
+            ],
+            "center_px": [
+              319.51910112359553,
+              244.4239700374532
+            ],
+            "height_m": 0.07302718488390476,
+            "box_px": [
+              286,
+              228,
+              68,
+              87
+            ],
+            "area_px": 5296
+          },
+          {
+            "center_xy_m": [
+              -0.05587942842753964,
+              3.3439379648884193e-06
+            ],
+            "center_px": [
+              319.5,
+              168.42857142857142
+            ],
+            "height_m": 0.08103526914018136,
+            "box_px": [
+              301,
+              165,
+              38,
+              65
+            ],
+            "area_px": 1873
+          }
+        ],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "multiple_bottles",
+        "depth_measured_fraction": 1.0
+      },
+      "passed": true
+    },
+    "occlusion": {
+      "expected": "multiple_bottles",
+      "observation": {
+        "ok": false,
+        "label": null,
+        "target": "green",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": null,
+        "candidates": [
+          {
+            "center_xy_m": [
+              -0.03949982487425894,
+              2.22868825759079e-06
+            ],
+            "center_px": [
+              319.5,
+              175.3148148148148
+            ],
+            "height_m": 0.08103412070978774,
+            "box_px": [
+              300,
+              172,
+              40,
+              61
+            ],
+            "area_px": 671
+          },
+          {
+            "center_xy_m": [
+              0.0400807589629837,
+              -3.893697864280077e-06
+            ],
+            "center_px": [
+              319.5,
+              209.43848580441642
+            ],
+            "height_m": 0.09102836020235833,
+            "box_px": [
+              291,
+              199,
+              58,
+              106
+            ],
+            "area_px": 4813
+          }
+        ],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "multiple_bottles",
+        "depth_measured_fraction": 1.0
+      },
+      "passed": true
+    },
+    "dropout": {
+      "expected": "occluded_or_uncertain",
+      "observation": {
+        "ok": false,
+        "label": null,
+        "target": "green",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": null,
+        "candidates": [],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "occluded_or_uncertain",
+        "depth_measured_fraction": 0.9052218260594845
+      },
+      "passed": true
+    },
+    "qwen_gray": {
+      "expected": "tracked_transfer",
+      "observation": {
+        "ok": true,
+        "label": "green",
+        "target": "green",
+        "source": "basket_camera_rgbd",
+        "method": "aruco_oblique_rgbd_v1",
+        "center_basket_xy_m": [
+          0.00011481635567233904,
+          -1.278125034988001e-06
+        ],
+        "candidates": [
+          {
+            "center_xy_m": [
+              0.00011481635567233904,
+              -1.278125034988001e-06
+            ],
+            "center_px": [
+              319.5,
+              183.05741626794259
+            ],
+            "height_m": 0.0920312216697941,
+            "box_px": [
+              295,
+              176,
+              50,
+              95
+            ],
+            "area_px": 3793
+          }
+        ],
+        "basket_pose": {
+          "ok": true,
+          "ids": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "ignored_ids": [],
+          "reason": "ok",
+          "camera_matrix": [
+            [
+              296.37531756841236,
+              0.0,
+              319.5
+            ],
+            [
+              0.0,
+              296.37531756841236,
+              239.5
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "optical_convention": "right_down_forward",
+          "reprojection_px": 0.37927590080282353,
+          "depth_discrepancy_m": 0.00012280524075332084,
+          "plane_residual_m": 8.435144897381259e-05,
+          "camera_from_basket_rotation": [
+            [
+              6.758989674759234e-05,
+              0.999999994904126,
+              7.498902381517864e-05
+            ],
+            [
+              0.5881134139563654,
+              2.0898983052960218e-05,
+              -0.808778468981353
+            ],
+            [
+              -0.8087784664271143,
+              9.876730401532536e-05,
+              -0.5881134095468535
+            ]
+          ],
+          "camera_from_basket_translation_m": [
+            -5.625459600540336e-06,
+            0.02846708195319641,
+            0.29244691806026
+          ]
+        },
+        "reason": "tracked_transfer",
+        "depth_measured_fraction": 1.0
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

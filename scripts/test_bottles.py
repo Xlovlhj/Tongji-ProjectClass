@@ -109,9 +109,13 @@ class BottleTests(unittest.TestCase):
         self.check_frame("elevated", "blue", "occluded_or_uncertain")
         self.set_tray({"green": [0., 0., 0.]})
         rgb, depth = capture(self.renderer, self.data, "basket_camera")
-        depth[166:190, 165:302] = np.nan
-        obs, _ = bottles.observe(rgb, depth, "green", origin=(0., 0., .44),
-                                 fovy=47., floor_z=0., mode="basket")
+        from cargo_vision import observe
+        fovy = float(self.model.camera("basket_camera").fovy[0])
+        intact, _ = observe(rgb, depth, "green", fovy=fovy)
+        self.assertTrue(intact["ok"])
+        px, py = map(round, intact["candidates"][0]["center_px"])
+        depth[py-8:py+8, px-8:px+8] = np.nan
+        obs, _ = observe(rgb, depth, "green", fovy=fovy)
         self.cases["depth_dropout"] = dict(expected="occluded_or_uncertain", observation=obs)
         self.assertFalse(obs["ok"])
         self.assertEqual(obs["reason"], "occluded_or_uncertain")

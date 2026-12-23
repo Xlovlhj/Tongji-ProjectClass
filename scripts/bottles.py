@@ -226,7 +226,8 @@ def observe(rgb, depth, target, *, origin, fovy, floor_z, mode):
     else:
         xa, xb, ya, yb = PICK_BOUNDS
         inside = (x > xa) & (x < xb) & (y > ya) & (y < yb)
-    found = _caps(cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV), (x, y, z), depth, valid & inside, focal)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    found = _caps(hsv, (x, y, z), depth, valid & inside, focal)
     matches = [c for c in found if c["label"] == target]
     candidate = matches[0] if len(matches) == 1 else None
     result = dict(ok=False, label=None, target=target, source=f"{mode}_camera_rgbd",

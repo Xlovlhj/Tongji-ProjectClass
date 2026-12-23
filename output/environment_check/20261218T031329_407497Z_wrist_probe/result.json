@@ -1,0 +1,291 @@
+{
+  "output": "output/environment_check/20261218T031329_407497Z_wrist_probe",
+  "camera": "wrist_camera",
+  "target_source": "known PICK_BOUNDS midpoint and TABLE_Z + 0.04 m",
+  "look_target_world_m": [
+    0.0,
+    0.46249999999999997,
+    0.33999999999999997
+  ],
+  "desired_eye_world_m": [
+    0.0,
+    0.7,
+    0.65
+  ],
+  "desired_pinch_world_m": [
+    0.091,
+    0.6410082164065571,
+    0.5730001982569799
+  ],
+  "desired_pinch_rotation": [
+    [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.7938123891033004,
+      -0.6081627174581735
+    ],
+    [
+      0.0,
+      -0.6081627174581735,
+      -0.7938123891033004
+    ]
+  ],
+  "image_size": [
+    1280,
+    960
+  ],
+  "runs": [
+    {
+      "seed": 4601,
+      "navigation": "slam",
+      "success": true,
+      "fixture_evaluation_only": {
+        "tray_offset_m": [
+          -0.006888436444035563,
+          -0.0019429461029738847,
+          0.001637733597808574
+        ],
+        "tray_yaw_rad": -0.058063543681838366
+      },
+      "payload_contact_forbidden_during_observation": true,
+      "park_pinch_world_m": [
+        -0.4900413960514634,
+        -0.13399584912038126,
+        0.622686828135224
+      ],
+      "stages": [
+        {
+          "name": "wrist_table_observation",
+          "start_s": 0.4000000000000003,
+          "success": true,
+          "target_pinch_world_m": [
+            0.091,
+            0.6410082164065571,
+            0.5730001982569799
+          ],
+          "error_m": 0.0030829026955693463,
+          "angle_error_rad": 0.0037192393194065416,
+          "end_s": 2.401999999999957
+        },
+        {
+          "name": "observation_settle",
+          "start_s": 2.401999999999957,
+          "success": true,
+          "end_s": 2.5819999999999372
+        },
+        {
+          "name": "pregrasp",
+          "start_s": 2.5819999999999372,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.472965527546261
+          ],
+          "error_m": 0.0003750230385539824,
+          "angle_error_rad": 0.0013038043133622556,
+          "end_s": 4.043999999999777
+        },
+        {
+          "name": "approach",
+          "start_s": 4.043999999999777,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.33296552754626096
+          ],
+          "error_m": 0.0005796590689000046,
+          "angle_error_rad": 0.0009471794392106388,
+          "end_s": 5.245999999999644
+        },
+        {
+          "name": "close",
+          "start_s": 5.245999999999644,
+          "success": true,
+          "target_pad_contacts": [
+            "left",
+            "right"
+          ],
+          "end_s": 5.895999999999573
+        },
+        {
+          "name": "test_lift",
+          "start_s": 5.895999999999573,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.39296552754626096
+          ],
+          "error_m": 0.000317606403886284,
+          "angle_error_rad": 0.000476573538152652,
+          "end_s": 6.697999999999484
+        },
+        {
+          "name": "verify_lift",
+          "start_s": 6.697999999999484,
+          "success": true,
+          "lift_source": "pinch_fk_and_pad_contact",
+          "lift_m": 0.06002704990448937,
+          "target_pad_contacts": [
+            "left",
+            "right"
+          ],
+          "end_s": 6.91799999999946
+        },
+        {
+          "name": "carry",
+          "start_s": 6.91799999999946,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.532965527546261
+          ],
+          "error_m": 0.00027469708608861255,
+          "angle_error_rad": 0.00036996434960822716,
+          "end_s": 8.519999999999515
+        },
+        {
+          "name": "lower",
+          "start_s": 8.519999999999515,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.33296552754626096
+          ],
+          "error_m": 0.0018664926272616918,
+          "angle_error_rad": 0.0038892005590870937,
+          "end_s": 9.6719999999999
+        },
+        {
+          "name": "release",
+          "start_s": 9.6719999999999,
+          "success": true,
+          "end_s": 10.2720000000001
+        },
+        {
+          "name": "retreat",
+          "start_s": 10.2720000000001,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.532965527546261
+          ],
+          "error_m": 0.0011890207409279365,
+          "angle_error_rad": 0.0020070649292133562,
+          "end_s": 11.274000000000434
+        },
+        {
+          "name": "clear_basket",
+          "start_s": 11.274000000000434,
+          "success": true,
+          "target_pinch_world_m": [
+            0.21756285782176094,
+            0.4857601595314755,
+            0.472965527546261
+          ],
+          "error_m": 0.0001828246224216821,
+          "angle_error_rad": 0.00025514832049641176,
+          "end_s": 12.87600000000097
+        },
+        {
+          "name": "park_arm",
+          "start_s": 12.87600000000097,
+          "success": true,
+          "target_pinch_world_m": [
+            0.09217090825771365,
+            0.6408316201420722,
+            0.5725817397901805
+          ],
+          "error_m": 0.0008185969204880308,
+          "angle_error_rad": 0.00230235714600821,
+          "end_s": 14.478000000001504
+        }
+      ],
+      "endpoint_ik_reachable": true,
+      "actual_pinch_world_m": [
+        0.09217090825771365,
+        0.6408316201420722,
+        0.5725817397901805
+      ],
+      "actual_pinch_rotation": [
+        [
+          -0.9999991398005398,
+          0.0008972450812850061,
+          -0.0009567389628783625
+        ],
+        [
+          0.0012942571364762197,
+          0.7933556888026535,
+          -0.608756992520768
+        ],
+        [
+          0.00021283008166158728,
+          -0.6087577071345626,
+          -0.7933561676243684
+        ]
+      ],
+      "actual_eye_world_m": [
+        0.0012637902152637381,
+        0.699998825816006,
+        0.6495566555871753
+      ],
+      "camera_pose": {
+        "origin_world_m": [
+          0.0012637902152637381,
+          0.699998825816006,
+          0.6495566555871753
+        ],
+        "rotation_world_from_camera": [
+          [
+            -0.9999991398005398,
+            -0.0008972450812850061,
+            0.0009567389628783625
+          ],
+          [
+            0.0012942571364762197,
+            -0.7933556888026535,
+            0.608756992520768
+          ],
+          [
+            0.00021283008166158728,
+            0.6087577071345626,
+            0.7933561676243684
+          ]
+        ],
+        "fovy_deg": 65.0,
+        "convention": "MuJoCo camera x right, y up, -z forward"
+      },
+      "sim_time_s": 2.5819999999999372,
+      "rgb": "seed_4601_wrist.png",
+      "depth": "seed_4601_depth_m.npy",
+      "manual_motion_diagnostic": {
+        "identity_source": "label and numbered slot manually specified after image inspection; no Qwen call",
+        "position_source": "saved wrist RGB-D candidate",
+        "candidate_file": "output/environment_check/20261218T031133_937089Z_wrist_probe/seed_4601_candidates.json",
+        "label": "red",
+        "slot": 1,
+        "grasp_world_m": [
+          0.21756285782176094,
+          0.4857601595314755,
+          0.33296552754626096
+        ],
+        "success": true,
+        "place_target": "return to observed source position on table",
+        "two_sided_grasp": true,
+        "lift_verified": true,
+        "released": true,
+        "retracted": true,
+        "final_sim_time_s": 14.478000000001504
+      }
+    }
+  ]
+}
