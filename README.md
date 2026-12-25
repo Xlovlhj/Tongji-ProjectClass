@@ -2,11 +2,25 @@
 
 　　D 组病房配送仿真 · `project3` 分支
 
-　　[课堂汇报 PPT](output/presentation/20261216/D组_从药房到病床.pptx) · [PDF 预览](output/presentation/20261216/D组_从药房到病床.pdf) · [SVG 图源](output/presentation/20261216/框架图与图表.zip)　放映时点击第 7、12、15、16 页的视频画面，依次查看装药、建图、四足行走和封路停车。
+　　[Go1 预训练步态实验日志](logs/lab_journal/r2026-12-25_go1-policy.md) · [配送演示](final/演示备用/04_药房到病床.mp4) · [步态慢放](output/go1_policy/20261225T014335_572074Z_pretrained_101_BED_02/gait.mp4) · [网页演示](final/演示备用/20_网页操作演示.mp4) · [离线交互回放](output/go1_policy/20261225T014335_572074Z_pretrained_101_BED_02/demo.html)
+
+　　[12 月 16 日课堂汇报 PPT](output/presentation/20261216/D组_从药房到病床.pptx) · [PDF 预览](output/presentation/20261216/D组_从药房到病床.pdf) · [SVG 图源](output/presentation/20261216/框架图与图表.zip)　放映时点击第 7、12、15、16 页的视频画面，依次查看装药、建图、四足行走和封路停车。
 
 　　UR5e 从药台抓起指定药瓶，转动腕部相机寻找 Go1 背筐，把瓶子放进防倒座。夹爪退开、相机确认装药无误后，Go1 从空白地图开始，用 360° 模拟激光雷达边走边建图，在线更新 A* 路线，绕过隔墙和护理推车，进入指定病房并停到床前。
 
 　　[查看激光扫描和 A* 改道](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/slam.mp4) · [封路停车回放](output/delivery/20261216T075039_606768Z_blocked_blue_BED_02_101/slam.mp4) · [2 号病房全程录像](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/delivery.mp4) · [1 号病房全程录像](output/delivery/20261216T074928_883607Z_normal_red_BED_01_4601/delivery.mp4) · [腕部相机安装位置](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/wrist_mount.jpg) · [药筐定位画面](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/tray_wrist.png) · [三种药瓶](output/bottles/20261216T070823_672853Z_rgbd/lineup.png) · [实验日志](logs/lab_journal/r2026-12-16_d-lidar-slam-astar.md)
+
+## Go1 预训练步态
+
+　　双相机命令和网页控制台新任务默认启用 [MuJoCo Playground 的 Go1 权重](robots/go1_policy/README.md)。机器人在装药时保持站姿，机械臂撤离且交接通过后，运控网络以 50 Hz 更新 12 个腿部关节。命令行给 `run_qwen.py` 或 `ward_console.py` 加 `--gait analytic` 可选回原解析步态。运行中的旧控制台需重新启动才会加载修改。权重已保存在移动盘，使用现有 OpenCV DNN 运行，校验或推理异常会明确报错。
+
+　　以下入口均在本机运行，不调用千问。第一条检查控制接口。第二条核对历史千问选药输入并复用选中的编号，重新完成抓取、装筐、SLAM 导航和验货，将录像及单文件回放写入 `output/go1_policy/`。第三条在已知地图上单独测试三种预装药瓶、两个床位。详见[实验日志与失败记录](logs/lab_journal/r2026-12-25_go1-policy.md)。
+
+```bash
+python3 scripts/test_go1_policy.py
+python3 scripts/evaluate_go1_policy.py --clip --web
+python3 scripts/test_go1.py --gait pretrained
+```
 
 ## 双相机网页演示
 
@@ -82,9 +96,9 @@ python3 scripts/run_delivery.py --target green --bed BED_01 --seed 4605
 | 片剂瓶、糖浆瓶、滴眼液瓶 | Mint 的三份 CC0 GLB。保留网格和贴图，调整尺寸，增加 A/B/C 教学标签和红、绿、蓝封签。碰撞按瓶身和瓶颈分别近似成圆柱。 |
 | 背筐、瓶座、四角标记、腕部镜头和支架 | [项目装配程序](scripts/dispensary.py)。背筐刚性安装在躯干，瓶子有独立自由关节，靠指垫接触夹持，松爪后由底板和瓶座承托。 |
 | 取药房、两间独立病房、走廊、推车和病床 | [医院场景](scripts/hospital.py)按 16 × 10 米范围搭建。三处 1.6 米门洞，两道错开的长隔墙形成 S 弯，两辆车停在由种子决定的位置。 |
-| 地图和步态 | [激光 SLAM](scripts/laser_slam.py)在行走中估计机身位置和朝向，[在线 A*](scripts/scan_planner.py)用激光建立的 5 厘米栅格选路，[Go1 控制器](scripts/go1.py)通过 12 个腿部关节执行对角步态。图中黄色是规划路线，青色是采样轨迹。[2 号床路线](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/route.png) · [1 号床路线](output/delivery/20261216T074928_883607Z_normal_red_BED_01_4601/route.png) |
+| 地图和步态 | [激光 SLAM](scripts/laser_slam.py)在行走中估计机身位置和朝向，[在线 A*](scripts/scan_planner.py)用激光建立的 5 厘米栅格选路，[预训练运控程序](scripts/go1_policy.py)根据速度请求和本体反馈控制 12 个腿部关节。图中黄色是规划路线，青色是采样轨迹。[2 号床路线](output/delivery/20261216T074928_330250Z_normal_blue_BED_02_101/route.png) · [1 号床路线](output/delivery/20261216T074928_883607Z_normal_red_BED_01_4601/route.png) |
 
-　　[项目书第 4.4 节](6945340.pdf#page=5)采用宇树的表述，表 1 另列 Spot。本版按组内方案选用 Go1。四足步态控制由本组实现，使用单腿逆运动学、关节反馈和足地接触，未调用预训练策略。模型资源与步态控制可以分开核对。
+　　[项目书第 4.4 节](6945340.pdf#page=5)采用宇树的表述，表 1 另列 Spot。本版按组内方案选用 Go1。双相机入口默认使用预训练运动策略。历史对照入口 `run_delivery.py` 继续使用[原解析步态](scripts/go1.py)，通过单腿逆运动学和关节反馈行走。
 
 ## 如何观看激光建图
 

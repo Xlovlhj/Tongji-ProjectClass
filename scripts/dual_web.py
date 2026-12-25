@@ -47,6 +47,11 @@ def video(root,r):
 def metadata(root,raw):
     fields='run_id seed bed timing handoff_only passed failure loading_ok sim_s frames events goals navigation cell_m grid_origin surface grasp observations travel_m goal_error_est_m arrival_ok'
     data={k:raw[k] for k in fields.split() if k in raw}
+    if raw.get('gait') and not raw.get('handoff_only'):
+        data['gait']={k:v for k,v in raw['gait'].items() if k in ('mode','inferences')}
+    elif raw.get('navigation') and not raw.get('handoff_only'):
+        # Older complete runs used the analytic gait and did not save its name.
+        data['gait']={'mode':'analytic','inferences':0}
     data['qwen']={k:v for k,v in raw['qwen'].items() if k in ('instruction','model','decision','status','elapsed_s','candidate_count')}
     data['checks']=[dict(t=c['stamp_s'],ok=c['ok']) for c in raw['checks']]
     for key,path in [('input','qwen_input.jpg'),('selected','selected.png'),('tray','tray_loaded_view.png'),

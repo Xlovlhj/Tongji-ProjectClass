@@ -7,6 +7,13 @@ import sys
 from run_pick_place import use_project_environment
 from qwen_select import MODEL, MODELS, NAMES, PAINT, Selector, parse_order
 
+DEFAULT_GAIT = "pretrained"
+
+
+def add_gait_argument(parser):
+    parser.add_argument("--gait", choices=("pretrained", "analytic"), default=DEFAULT_GAIT,
+                        help="Go1 导航步态，pretrained 使用预训练策略，analytic 使用解析步态，默认 %(default)s")
+
 
 def load_api_key(*, key_stdin=False):
     """Read the existing local credential without depending on shell startup."""
@@ -42,6 +49,7 @@ def main():
     p.add_argument("--distractors", type=int, choices=(0,1,2), default=2, help="额外道具数（默认 2，带盖罐、小纸盒）")
     p.add_argument("--colors", choices=tuple(PAINT), nargs=3, help="片剂、糖浆、滴眼液的封签颜色，默认按种子选择")
     p.add_argument("--handoff-only", action="store_true", help="只运行装药并验证交接")
+    add_gait_argument(p)
     p.add_argument("--view", action="store_true")
     p.add_argument("--video", action="store_true")
     p.add_argument("--key-stdin", action="store_true", help="通过非交互式标准输入读一行密钥")

@@ -8,6 +8,19 @@ const last=(list,t)=>{let a=0,b=list.length;while(a<b){let i=(a+b)>>1;if(list[i]
 
 const saved=JSON.parse($('data').textContent);
 const online=!saved, storageKey='ward-demo-speed-v1';
+let configuredGait='';
+const gaitName=mode=>mode==='pretrained'?'预训练步态':mode==='analytic'?'解析步态':'';
+function recordGait(record,live){
+    if(record.handoff_only)return '仅交接';
+    if(!live&&record.failure&&!record.navigation?.length)return '未启动导航';
+    // Only historical recordings predate gait metadata. Live loading can precede policy startup.
+    return gaitName(record.gait?.mode??(live?configuredGait:'analytic'))
+}
+function onlineNotice(record,live){
+    const replay=record&&!live?'回放 · '+recordGait(record,false)+'　/　':'';
+    const next=configuredGait?'新任务 · '+gaitName(configuredGait)+'　/　':'';
+    set('notice',replay+next+'每轮联网调用千问　·　仅供教学仿真，请勿输入个人信息')
+}
 let r=null,q={},d={},g={},events={},maps=[],logs=[],stages=[],stage=-1,frame,lastMap;
 let t=0,end=0,playing=false,running=false,loading=false,revision='',job=null,generation=0;
 let previous=0,speed=1,pending=null,writing=false,speedDelay,editing=false,formError=false;
@@ -133,6 +146,7 @@ function showPic(id,path){
 
 function prepare(data,lines,on){
     const fresh=!r||r.run_id!==data.run_id,ended=running&&!on;
+    if(online&&(fresh||ended))onlineNotice(data,on);
     r=data;q=r.qwen;d=q.decision||{};g=r.grasp||{};logs=lines;
     end=r.sim_s;
     if(fresh||ended){
@@ -183,20 +197,22 @@ function showTelemetry(k,n){
       '深度图定位候选物。千问读取带编号的腕部图像和指令，选择目标。');
     else if(k===1)panel('视觉选药','RGB-D',
       [['桌面候选',q.candidate_count,'件'],['干扰物',d.items.filter(x=>x==='other').length,'件'],['目标床位',Number(r.bed.slice(-2)),'号']],
-      '深度图给出位置和编号。千问选中 '+d.slot+' 号'+names[d.medicine]+'，腕部复拍确认位置后开始抓取。');
+      (q.status==='OFFLINE_REPLAY'?'核对本轮编号图后，按归档结果选中 ':'深度图给出位置和编号。千问选中 ')+d.slot+' 号'+names[d.medicine]+'，腕部复拍确认位置后开始抓取。');
     else if(k===2)panel('夹爪规划','2F-85',
       [['离桌高度',g.height_above_surface_m?(1000*g.height_above_surface_m).toFixed(1):'—','mm'],['闭合方向',g.close_yaw_world_rad==null?'—':Math.round(g.close_yaw_world_rad*180/Math.PI),'°'],['邻物间隙',g.clearance_m?(1000*g.clearance_m).toFixed(1):'—','mm']],
       '夹持高度取实测瓶高的 42%。夹爪闭合后，检查双侧接触并试提。');
     else if(k===3)panel('装筐与交接',checks.length?'背筐复核':'腕部复测',
       [['选中编号',d.slot??'—'],['目标床位',Number(r.bed.slice(-2)),'号'],['复核通过',ok,'帧']],
       '放下后回看药台，核对其余物品。狗背相机检测到筐内单件药瓶，机械臂退出后放行。');
-    else if(n)panel(k===5?'停靠结果':'在线导航','SLAM + A*',
+    else if(n)panel(k===5?'停靠结果':'在线导航','SLAM + A* · '+recordGait(r,running),
       [['距停靠点',(n.dist*(k===5?100:1)).toFixed(k===5?1:2),k===5?'cm':'m'],['规划次数',n.p],['背筐通过',ok+'/'+checks.length]],
       k===5?'停靠距离由 SLAM 估算。机器狗到站停稳后，背筐相机再次复核物品。':'激光扫描更新占据栅格，A* 根据障碍重规划。背筐相机每秒检查一次。');
     if(!running&&t>=end){
         if(!r.passed){set('focus','任务中止');set('badge','未通过');set('desc',r.failure||'未通过检查');lastPanel=''}
+        else if(r.handoff_only){set('desc','交接完成。本轮只验证装药与放行，机器狗未执行导航。');lastPanel=''}
         else if(r.timing&&r.timing.effective_rate){
-            set('desc','SLAM 估计到站距离。运动用时 '+r.timing.active_wall_s.toFixed(2)+' 秒，平均 '+r.timing.effective_rate.toFixed(3)+'×，识别等待单独计时。');lastPanel=''
+            const note=q.status==='OFFLINE_REPLAY'?'本轮复用归档选药结果。':'识别等待单独计时。';
+            set('desc','SLAM 估计到站距离。运动用时 '+r.timing.active_wall_s.toFixed(2)+' 秒，平均 '+r.timing.effective_rate.toFixed(3)+'×。'+note);lastPanel=''
         }
     }
 }
@@ -216,11 +232,16 @@ function highlight(show){
 }
 function selection(wasAsked){
     const reply=wasAsked&&d.slot;
-    const key=[r.run_id,reply,wasAsked,!!q.elapsed_s,running].join('_');
+    const key=[r.run_id,reply,wasAsked,q.elapsed_s,q.status,running].join('_');
     if(key===labelKey)return;
     labelKey=key;
     set('model',q.model);
-    set('latency',reply?q.elapsed_s.toFixed(2)+' s':'');
+    const archived=q.status==='OFFLINE_REPLAY';
+    const elapsed=Number.isFinite(q.elapsed_s)&&q.elapsed_s>0?q.elapsed_s.toFixed(2)+' s':'';
+    const latency=archived?'归档选药'+(elapsed?' · 原请求 '+elapsed:''):elapsed;
+    set('latency',reply?latency:'');
+    $('details').title=archived?'查看本轮核对归档结果的编号图':'查看发送给千问的实际图片';
+    $('modal').querySelector('h2').textContent=archived?'归档选药核对 · 本轮腕部编号图':'发送给千问的腕部编号图';
     $('labels').replaceChildren();
     $('answers').replaceChildren();
     if(!reply){
@@ -233,7 +254,8 @@ function selection(wasAsked){
     }
     set('response','{\n  "items": '+JSON.stringify(d.items)+',\n  "slot": '+d.slot+', "medicine": '+JSON.stringify(d.medicine)+', "bed": '+d.bed+'\n}');
     set('choice','选中 '+d.slot+' 号'+names[d.medicine]+'　→　'+d.bed+' 号床');
-    set('explain',q.model+'　·　'+q.elapsed_s.toFixed(2)+' 秒　·　选中 '+d.slot+' 号。图中编号来自深度分割，物品类别由千问判断。');
+    const note=archived?'本轮核对编号图后复用千问的归档结果，未发起新请求。':'图中编号来自深度分割，物品类别由千问判断。';
+    set('explain',[q.model,latency,'选中 '+d.slot+' 号。'+note].filter(Boolean).join('　·　'));
     const img=new Image(),boxes=r.observations||[],crops=[];
     d.items.forEach((item,i)=>{
         const tag=document.createElement('span'),tile=document.createElement('div'),cut=document.createElement('div'),idx=document.createElement('i'),canvas=document.createElement('canvas'),name=document.createElement('span');
@@ -360,7 +382,8 @@ function render(){
     chart.hidden=!m;$('waiting').hidden=!!m;$('mapHint').hidden=!m;
     document.querySelector('.screen').classList.toggle('mapping',!!m);
     set('feed',m?'腕部 · 选药回顾':'腕部相机');
-    set('visionLabel',k===1?(d.slot?'千问已选中目标':'等待千问返回'):'UR5e  /  RGB-D');
+    const selected=q.status==='OFFLINE_REPLAY'?'归档结果已确认':'千问已选中目标';
+    set('visionLabel',k===1?(d.slot?selected:'等待千问返回'):'UR5e  /  RGB-D');
     const wrist=((k===1||m)&&(r.selected||r.input))||(key==='wrist_measurement'&&r.tray)||f.w;
     showPic('wrist',wrist);
     highlight(k===1&&!!d.slot);
@@ -459,6 +482,7 @@ function syncForm(){
     else if(/[二2]/.test(v))$('bed').selectedIndex=1
 }
 function clearRun(){
+    onlineNotice(null,true);
     pause();r=null;stage=-1;lastMap=null;frame=null;revision='';stages=[];
     document.querySelector('.screen').classList.remove('mapping');
     for(const id of ['topView','wrist','dog','chart','mapHint']){
@@ -484,6 +508,10 @@ async function poll(){
         if(!res.ok)throw Error();
         const p=await res.json();
         if(token!==generation)return;
+        if(p.configured_gait&&p.configured_gait!==configuredGait){
+            configuredGait=p.configured_gait;
+            onlineNotice(r,running)
+        }
         link(true);
         if(p.busy&&p.job!==job){
             clearRun();job=p.job;pending=null;chooseSpeed(p.rate,true)
@@ -535,10 +563,10 @@ $('planner').onsubmit=async e=>{
 };
 if(online){
     $('planner').hidden=false;
-    set('notice','每轮联网调用千问　·　仅供教学仿真，请勿输入个人信息');
+    onlineNotice(null,false);
     busy(false);poll()
 }else{
     link(true);
-    set('notice','离线回放　·　时间轴基于仿真时钟　·　仅供教学');
+    set('notice','离线回放　·　'+recordGait(saved,false)+'　·　时间轴基于仿真时钟　·　仅供教学');
     prepare(saved,[],false)
 }

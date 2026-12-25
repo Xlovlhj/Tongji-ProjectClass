@@ -79,6 +79,16 @@ def rgb_file(path,rgb):
 class Session:
     def __init__(self,args,out,r,stack):
         self.out,self.r,self.args=out,r,args
+        self.gait_observer=None
+        self.policy=None
+        # Archived replay scripts predate --gait and use the analytic controller.
+        mode=getattr(args,'gait','analytic')
+        if mode not in ('pretrained','analytic'):
+            raise ValueError('UNKNOWN_GO1_GAIT')
+        r['gait_requested']=mode
+        if mode=='pretrained' and not args.handoff_only:
+            from go1_policy import load_network
+            self.policy=load_network()
         m=self.m=build(args.seed,args.distractors,not args.handoff_only)
         self.s=args.qwen_selector
         self.s.dual=True
@@ -338,7 +348,14 @@ class Session:
         front=LaserSlam(m,self.args.seed,(*dispensary.DOCK,0.))
         mapper=OccupancyGrid()
         nav=OnlineRoute(goal,dt=dt*period)
-        gait=go1.Gait(m,d)
+        if self.policy is not None:
+            from go1_policy import PretrainedGait
+            gait=PretrainedGait(m,d,self.policy)
+            r['gait']=gait.metadata
+        else:
+            gait=go1.Gait(m,d)
+            r['gait']=dict(mode='analytic',inferences=0)
+        self.gait=gait
         obstacles={i for i in range(m.ngeom) if m.geom(i).name.startswith('ward_')}
         command=(0.,0.)
         miss=bad=0
@@ -403,6 +420,8 @@ class Session:
                 gait.apply(*command)
                 mj.mj_step(m,d)
                 mj.mj_forward(m,d)
+                if self.gait_observer is not None:
+                    self.gait_observer(self)
                 front.predict(d,dt)
                 if any(addr>=0 and (a in obstacles or b in obstacles)
                        for (a,b),addr in zip(d.contact.geom,d.contact.efc_address)):

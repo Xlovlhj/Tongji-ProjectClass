@@ -59,7 +59,7 @@ class Go1Tests(unittest.TestCase):
         self.assertLess(math.hypot(*data.joint("go1_free").qvel), .01)
 
 
-def drive(color, bed, seed):
+def drive(color, bed, seed, gait="analytic"):
     """Start with one bottle in the tray, then only drive the twelve leg servos."""
     import mujoco as mj
     import numpy as np
@@ -68,9 +68,14 @@ def drive(color, bed, seed):
     import hospital
     import hospital_nav
 
+    if gait not in ("analytic", "pretrained"):
+        raise ValueError(f"Unknown Go1 gait: {gait}")
     objects = hospital.layout(seed)
     spec = dispensary.build_spec()
     hospital.add_hospital(spec, objects, .22)
+    if gait == "pretrained":
+        import laser_slam
+        laser_slam.add_sensors(spec)
     model = spec.compile()
     data = dispensary.reset(model, seed)
     dt = model.opt.timestep
@@ -90,7 +95,14 @@ def drive(color, bed, seed):
     chassis = data.joint("go1_free")
     goal = hospital.GOALS[bed]
     route = hospital_nav.plan(root.xpos[:2], goal, objects.values())
-    gait = go1.Gait(model, data)
+    # Switch servos only after loading. Both modes follow the same known map.
+    if gait == "pretrained":
+        import go1_policy
+        controller = go1_policy.PretrainedGait(model, data, go1_policy.load_network())
+        metadata = controller.metadata
+    else:
+        controller = go1.Gait(model, data)
+        metadata = dict(mode="analytic", inferences=0)
     follower = hospital_nav.Follower(route)
     driver_hz = round(.01/dt)
     last_index = 0
@@ -109,8 +121,11 @@ def drive(color, bed, seed):
             if follower.index != last_index:
                 last_index = follower.index
                 events.append(dict(index=last_index, sim_s=data.time-start, xy=root.xpos[:2].tolist()))
-        gait.apply(*cmd)
+        controller.apply(*cmd)
         mj.mj_step(model, data)
+        if gait == "pretrained":
+            # Synchronize IMU readings with the integrated joint state as in dual_mission.
+            mj.mj_forward(model, data)
         on_floor = False
         for a, b in data.contact.geom:
             if a not in dog and b not in dog:
@@ -145,7 +160,8 @@ def drive(color, bed, seed):
     return dict(target=color, seed=seed, bed=bed, passed=loss is None, failure=loss, dock=dock,
                 elapsed_s=data.time-start, max_tilt_deg=peak, max_bottle_tilt_deg=bottle_peak,
                 max_bottle_shift_m=shift, stop_distance_m=math.dist(root.xpos[:2], goal),
-                path=route, events=events, hold_s=hold)
+                path=route, events=events, hold_s=hold, gait=metadata,
+                navigation="known", preloaded=True)
 
 
 def main():
@@ -153,16 +169,21 @@ def main():
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--bed", choices=("BED_01", "BED_02"))
     parser.add_argument("--color", choices=("red", "green", "blue"))
+    parser.add_argument("--gait", choices=("analytic", "pretrained"), default="analytic",
+                        help="analytic 使用原解析步态，pretrained 使用 Go1 预训练策略")
     args = parser.parse_args()
     use_project_environment()
+    import cv2
+    cv2.setNumThreads(1)
     output = new_run_directory("carrier", category="go1")
     print(output, flush=True)
     results = []
     for color in ([args.color] if args.color else ["red", "green", "blue"]):
         for bed in ([args.bed] if args.bed else ["BED_01", "BED_02"]):
-            result = drive(color, bed, args.seed)
+            result = drive(color, bed, args.seed, gait=args.gait)
             results.append(result)
-            print({k:v for k,v in result.items() if k not in {"events", "path", "dock"}}, flush=True)
+            summary = {k: v for k, v in result.items() if k not in {"events", "path", "dock", "gait"}}
+            print(dict(summary, gait=args.gait, inferences=result["gait"]["inferences"]), flush=True)
             write_json(output / "result.json", results)
     return 0 if all(r["passed"] for r in results) else 1
 

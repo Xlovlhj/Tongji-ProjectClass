@@ -11,6 +11,7 @@ import sys
 import threading
 
 from run_pick_place import ROOT, use_project_environment
+from run_qwen import DEFAULT_GAIT, add_gait_argument
 from qwen_select import parse_order
 from dual_web import metadata, image, render_page
 from mission_clock import checked_rate
@@ -20,7 +21,7 @@ RUNS=ROOT/'output'/'dual_camera'
 RUN=re.compile(r'\d{8}T\d{6}_\d{6}Z_\d+_BED_0[12]')
 PICTURE=re.compile(r'frames/(?:\d{4,}[wbt]\.jpg|grid\d{4,}\.png)|qwen_input\.jpg|(?:pickup_rgb|selected|tray_loaded_view|basket_check|arrival)\.png')
 lock=threading.Lock()
-state=dict(busy=False,folder=None,lines=[],error=None,job=None,speed=1.,pipe=None)
+state=dict(busy=False,folder=None,lines=[],error=None,job=None,speed=1.,pipe=None,gait=DEFAULT_GAIT)
 
 
 def send_rate(rate):
@@ -31,10 +32,10 @@ def send_rate(rate):
     state['speed']=rate
 
 
-def mission(order,rate):
+def mission(order,rate,gait):
     try:
         cmd=[sys.executable,'-B','-u',str(HERE/'run_qwen.py'),'--web','--instruction',order,
-             '--speed',str(rate),'--speed-stdin','--seed','101','--colors','white','white','white','--distractors','2']
+             '--gait',gait,'--speed',str(rate),'--speed-stdin','--seed','101','--colors','white','white','white','--distractors','2']
         with subprocess.Popen(cmd,cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT,text=True,encoding='utf8',errors='replace') as p:
             with lock:
@@ -72,7 +73,7 @@ def snapshot(since=None,inline=False):
     with lock:
         directory=state['folder']
         packet=dict(busy=state['busy'],lines=state['lines'][-120:],error=state['error'],record=None,
-                    job=state['job'],rate=state['speed'])
+                    job=state['job'],rate=state['speed'],configured_gait=state['gait'])
     if not directory:
         return packet
     try:
@@ -84,7 +85,12 @@ def snapshot(since=None,inline=False):
             packet.update(unchanged=True,lines=packet['lines'] if packet['busy'] else [])
             return packet
         if path.name=='result.json':
-            data=metadata(directory,json.loads((directory/'result.json').read_text(encoding='utf8')))
+            raw=json.loads(path.read_text(encoding='utf8'))
+            # A missing policy can fail before the first camera frame or Qwen selection.
+            if not raw.get('frames') and raw.get('failure'):
+                packet['error']='任务初始化失败，请查看终端。'
+                return packet
+            data=metadata(directory,raw)
         else:
             data=json.loads((directory/'live.json').read_text(encoding='utf8'))
         # Static image names are relative to this run. The browser fetches the visible frames only.
@@ -182,15 +188,18 @@ class Console(BaseHTTPRequestHandler):
             job=str(time.monotonic_ns())
             state.update(busy=True,folder=None,error=None,lines=['启动 MuJoCo · UR5e / Go1'],
                          speed=rate,job=job,pipe=None)
-        threading.Thread(target=mission,args=(order,rate),daemon=False).start()
+            gait=state['gait']
+        threading.Thread(target=mission,args=(order,rate,gait),daemon=False).start()
         return self.send({'accepted':True,'job':job,'rate':rate},code=202)
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
+    add_gait_argument(parser)
     args=parser.parse_args()
     use_project_environment()
+    state['gait']=args.gait
     if RUNS.is_dir():
         for folder in sorted(RUNS.iterdir(),reverse=True):
             if RUN.fullmatch(folder.name) and (folder/'result.json').is_file() and (folder/'frames/0000t.jpg').is_file():
