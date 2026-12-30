@@ -1,0 +1,29 @@
+原图复核通过，5 个候选，计划 14 次请求。
+output/qwen_replay/20261229T132557_611869Z_3770
+1 original QWEN_UNCERTAIN ['target_multiple'] 1456
+2 original QWEN_UNCERTAIN ['target_multiple'] 1456
+3 original QWEN_UNCERTAIN ['target_multiple'] 1456
+4 original QWEN_UNCERTAIN ['target_multiple'] 1456
+5 original QWEN_UNCERTAIN ['target_multiple'] 1456
+6 bed QWEN_UNCERTAIN ['target_multiple'] 1456
+7 bed QWEN_UNCERTAIN ['target_multiple'] 1456
+8 bed QWEN_UNCERTAIN ['target_multiple'] 1456
+9 read QWEN_UNCERTAIN ['target_multiple'] 1476
+10 read QWEN_UNCERTAIN ['target_multiple'] 1476
+11 read QWEN_UNCERTAIN ['target_multiple'] 1476
+12 index QWEN_UNCERTAIN ['target_multiple'] 1485
+13 index QWEN_UNCERTAIN ['target_multiple'] 1485
+Traceback (most recent call last):
+  File "/media/***/移动硬盘/ProjectClass/scripts/replay_qwen_3770.py", line 107, in <module>
+  File "/media/***/移动硬盘/ProjectClass/scripts/replay_qwen_3770.py", line 100, in main
+  File "/media/***/移动硬盘/ProjectClass/scripts/run_d2_trials.py", line 24, in store
+  File "/home/***/miniconda3/lib/python3.13/pathlib/_local.py", line 555, in write_text
+    return PathBase.write_text(self, data, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/***/miniconda3/lib/python3.13/pathlib/_abc.py", line 651, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/***/miniconda3/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/media/***/移动硬盘/ProjectClass/output/qwen_replay/20261229T132557_611869Z_3770/trial_014.part'

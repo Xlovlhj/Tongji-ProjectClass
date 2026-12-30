@@ -118,6 +118,8 @@ def merge_terminal(folder, plan, rows, truth):
     """Keep terminal-only decisions separate. Never infer the slot or the labels."""
     log = folder / "terminal_excerpt.log"
     if not log.exists():
+        log = folder / "public" / log.name
+    if not log.exists():
         return
     indexed = {r["id"]: r for r in rows}
     for line in log.read_text(encoding="utf-8").splitlines():

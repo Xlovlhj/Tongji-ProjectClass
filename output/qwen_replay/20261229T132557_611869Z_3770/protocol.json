@@ -1,0 +1,72 @@
+{
+  "start_utc": "2026-12-29T13:25:57.612+00:00",
+  "source": "output/dual_camera/20261229T071621_224558Z_3770_BED_02",
+  "seed": 3770,
+  "image_sha256": "bae4a88d1149452d80b9d7ce350e7d38417e86633d7b0964458e0b561351d557",
+  "model": "qwen3-vl-plus",
+  "temperature": 0,
+  "enable_thinking": false,
+  "max_tokens": 160,
+  "response_format": "json_object",
+  "groups": {
+    "original": {
+      "description": "原始条件",
+      "repeats": 5,
+      "instruction": "把滴眼液瓶送到2号床",
+      "prompt": "这是教学机器人腕部相机拍摄的药台照片。每个数字通过指示线对应一个物体，按图片从左到右编号。\n请独立识别各个物品。合法类别为 tablets（片剂瓶，A 或 TABLETS）、syrup（糖浆瓶，B 或 SYRUP）、drops（滴眼液，C 或 DROPS）、other（普通盒、无标识的罐等干扰物）、unknown（看不清）。根据瓶形及标签判断，不要按颜色或位置猜。\n只返回 JSON 对象，包含 items（一维字符串数组，每个编号一个小写英文类别字符串，按编号顺序，不嵌套）、slot（指令目标的整数编号，从 1 开始；缺失、不唯一或不确定填 0）、medicine（指令要求的类别字符串）、bed（床号整数 1 或 2）。不得跳过干扰物。指令："
+    },
+    "bed": {
+      "description": "只改为 1 号床",
+      "repeats": 3,
+      "instruction": "把滴眼液瓶送到1号床",
+      "prompt": "这是教学机器人腕部相机拍摄的药台照片。每个数字通过指示线对应一个物体，按图片从左到右编号。\n请独立识别各个物品。合法类别为 tablets（片剂瓶，A 或 TABLETS）、syrup（糖浆瓶，B 或 SYRUP）、drops（滴眼液，C 或 DROPS）、other（普通盒、无标识的罐等干扰物）、unknown（看不清）。根据瓶形及标签判断，不要按颜色或位置猜。\n只返回 JSON 对象，包含 items（一维字符串数组，每个编号一个小写英文类别字符串，按编号顺序，不嵌套）、slot（指令目标的整数编号，从 1 开始；缺失、不唯一或不确定填 0）、medicine（指令要求的类别字符串）、bed（床号整数 1 或 2）。不得跳过干扰物。指令："
+    },
+    "read": {
+      "description": "强调读取瓶身",
+      "repeats": 3,
+      "instruction": "把滴眼液瓶送到2号床",
+      "prompt": "请逐一核对每个物体上的字母、英文单词与瓶形，再填写对应类别。\n这是教学机器人腕部相机拍摄的药台照片。每个数字通过指示线对应一个物体，按图片从左到右编号。\n请独立识别各个物品。合法类别为 tablets（片剂瓶，A 或 TABLETS）、syrup（糖浆瓶，B 或 SYRUP）、drops（滴眼液，C 或 DROPS）、other（普通盒、无标识的罐等干扰物）、unknown（看不清）。根据瓶形及标签判断，不要按颜色或位置猜。\n只返回 JSON 对象，包含 items（一维字符串数组，每个编号一个小写英文类别字符串，按编号顺序，不嵌套）、slot（指令目标的整数编号，从 1 开始；缺失、不唯一或不确定填 0）、medicine（指令要求的类别字符串）、bed（床号整数 1 或 2）。不得跳过干扰物。指令："
+    },
+    "index": {
+      "description": "强调编号核对",
+      "repeats": 3,
+      "instruction": "把滴眼液瓶送到2号床",
+      "prompt": "请先独立填完 items，再核对 slot 是否对应 items 中唯一符合指令的条目，编号从 1 开始。\n这是教学机器人腕部相机拍摄的药台照片。每个数字通过指示线对应一个物体，按图片从左到右编号。\n请独立识别各个物品。合法类别为 tablets（片剂瓶，A 或 TABLETS）、syrup（糖浆瓶，B 或 SYRUP）、drops（滴眼液，C 或 DROPS）、other（普通盒、无标识的罐等干扰物）、unknown（看不清）。根据瓶形及标签判断，不要按颜色或位置猜。\n只返回 JSON 对象，包含 items（一维字符串数组，每个编号一个小写英文类别字符串，按编号顺序，不嵌套）、slot（指令目标的整数编号，从 1 开始；缺失、不唯一或不确定填 0）、medicine（指令要求的类别字符串）、bed（床号整数 1 或 2）。不得跳过干扰物。指令："
+    }
+  },
+  "plan": [
+    "original",
+    "original",
+    "original",
+    "original",
+    "original",
+    "bed",
+    "bed",
+    "bed",
+    "read",
+    "read",
+    "read",
+    "index",
+    "index",
+    "index"
+  ],
+  "objects": [
+    "syrup",
+    "jar",
+    "tablets",
+    "carton",
+    "drops"
+  ],
+  "truth": [
+    "syrup",
+    "other",
+    "tablets",
+    "other",
+    "drops"
+  ],
+  "rgbd_rebuilt_identical": true,
+  "hashes": {
+    "replay_qwen_3770.py": "b2174c60f84b10e27a7d1a76d8128c8c9260250d92e1a2cc7c317c7dec55caa3",
+    "qwen_select.py": "277853539ac4fb6f4c65d3a50ba1889f143745e1921c5ad02f803a355a8b4006"
+  }
+}

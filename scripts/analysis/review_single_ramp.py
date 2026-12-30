@@ -66,6 +66,8 @@ def url(batch, path):
 
 
 def link(batch, path, label, css=""):
+    if path.suffix == ".log" and not path.is_file():
+        path = path.parent / "public" / path.name
     if not path.is_file():
         return ""
     return (f'<a href="{url(batch, path)}" class="{css}" target="_blank" '
