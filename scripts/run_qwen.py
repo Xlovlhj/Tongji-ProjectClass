@@ -2,9 +2,10 @@
 import argparse
 import os
 from pathlib import Path
+import re
 import sys
 
-from run_pick_place import use_project_environment
+from run_pick_place import ROOT, use_project_environment
 from qwen_select import MODEL, MODELS, NAMES, PAINT, Selector, parse_order
 
 DEFAULT_GAIT = "pretrained"
@@ -55,9 +56,11 @@ def main():
     p.add_argument("--key-stdin", action="store_true", help="通过非交互式标准输入读一行密钥")
     p.add_argument("--check-key", action="store_true", help="只检查密钥能否读取并显示来源，不调用 API")
     p.add_argument("--web",action="store_true",help="导出带双相机和 SLAM 轨迹的离线网页")
+    p.add_argument("--score-trace", action="store_true", help="另存单狗仿真真值与步态指令，仅供离线评分")
     from mission_clock import checked_rate
     p.add_argument("--speed",type=checked_rate,help="仿真速度，0.10 至 4.00，网页和可视化默认 1.00")
     p.add_argument("--speed-stdin",action="store_true",help=argparse.SUPPRESS)
+    p.add_argument("--console-run-id", help=argparse.SUPPRESS)
     args = p.parse_args()
     if args.speed_stdin and (args.key_stdin or not args.web or sys.stdin.isatty()):
         p.error("--speed-stdin 仅用于控制台的独立管道")
@@ -73,6 +76,18 @@ def main():
         except ValueError as e:
             p.error(str(e))
     use_project_environment()
+    # The console reserves a fresh directory before launching us so it can also
+    # retain stderr from startup failures. Never accept an arbitrary path.
+    folder = None
+    if args.console_run_id is not None:
+        if (not args.speed_stdin or args.check_key or
+                not re.fullmatch(r"\d{8}T\d{6}_\d{6}Z_" + f"{args.seed}_{args.bed}", args.console_run_id)):
+            p.error("无效的控制台运行编号")
+        folder = ROOT / "output" / "dual_camera" / args.console_run_id
+        if (folder.resolve() != folder or not folder.is_dir() or
+                folder.stat().st_dev != ROOT.stat().st_dev or
+                any(entry.name != "terminal.log" for entry in folder.iterdir())):
+            p.error("控制台运行目录不可用或已有记录")
     try:
         key, source = load_api_key(key_stdin=args.key_stdin)
     except ValueError as e:
@@ -86,7 +101,7 @@ def main():
     args.qwen_selector = Selector(args, key)
     del key
     from dual_mission import run
-    return 0 if run(args)["passed"] else 1
+    return 0 if run(args, out=folder)["passed"] else 1
 
 
 if __name__ == "__main__":

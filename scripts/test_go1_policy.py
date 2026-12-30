@@ -75,6 +75,50 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(g.metadata["inferences"], 2)
         np.testing.assert_array_equal(g.observation()[0, -3:], 0.)
 
+    def test_joystick_target_is_continuous_through_old_thresholds(self):
+        target = policy.joystick_target
+        self.assertEqual(target(0., 0.), (0., 0.))
+        self.assertEqual(target(-.2, 0.), (0., 0.))
+        self.assertEqual(target(1., 1.), target(.4, .7))
+        self.assertAlmostEqual(target(.4, .7)[0], .4)
+        self.assertAlmostEqual(target(.4, .7)[1], .945)
+        v = [target(x, 0.)[0] for x in np.linspace(0., .4, 401)]
+        w = [target(0., x)[1] for x in np.linspace(-.7, .7, 1401)]
+        for series in (v, w):
+            self.assertTrue((np.diff(series) > 0.).all())
+            self.assertLess(np.max(np.diff(series)), .007)
+        # Beginning to walk must not switch off turn assistance in one frame.
+        for x, y in ((0., .5), (.06, .5), (0., .25), (.06, -.25)):
+            np.testing.assert_allclose(target(x, y), target(x+1e-7, y+1e-7), atol=1e-5)
+
+    def test_ramp_braking_and_direction_reversal_at_policy_frequency(self):
+        g = self.g
+        previous = (0., 0.)
+        for request, frames in [((.4, .7), 25), ((.1, -.7), 35), ((0., 0.), 20)]:
+            for i in range(frames):
+                for _ in range(g.stride):
+                    g.apply(*request)
+                v, w = g.forward_cmd, g.yaw_cmd
+                self.assertLessEqual(v - previous[0], .017 + 1e-10)
+                self.assertGreaterEqual(v - previous[0], -.025 - 1e-10)
+                self.assertLessEqual(abs(w - previous[1]), .060 + 1e-10)
+                if i == 0:
+                    self.assertNotEqual(v, policy.joystick_target(*request)[0])
+                np.testing.assert_allclose(g.observation()[0, -3:], [v, 0., w])
+                previous = v, w
+            np.testing.assert_allclose(previous, policy.joystick_target(*request))
+        self.assertEqual(previous, (0., 0.))
+
+    def test_localization_hold_bypasses_normal_braking_and_restarts_from_rest(self):
+        g = self.g
+        for _ in range(25*g.stride):
+            g.apply(.4, .7)
+        for _ in range(g.stride):
+            g.apply(0., 0., protective_stop=True)
+        np.testing.assert_array_equal(g.observation()[0, -3:], 0.)
+        g.apply(.4, .7)
+        np.testing.assert_allclose(g.observation()[0, -3:], [.017, 0., .06])
+
     def test_walk_turn_and_brake_on_flat_ground(self):
         g, d, m = self.g, self.d, self.m
         body = d.body("go1_trunk")

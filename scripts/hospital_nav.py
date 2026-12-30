@@ -12,6 +12,7 @@ EXIT_X_M = 1.45
 FRONT_M, REAR_M, HALF_WIDTH_M = .48, .38, .23
 MAX_FORWARD = .40
 MAX_YAW_RATE = .70
+WAYPOINT_RADIUS = .105
 
 
 def plan(start, goal, obstacles):
@@ -72,7 +73,7 @@ class Follower:
             d = math.hypot(tx - x, ty - y)
             # Avoid orbiting an intermediate waypoint due to footfall motion.
             final = self.index == len(self.path) - 1
-            if d <= (.085 if final else .105):
+            if d <= (.085 if final else WAYPOINT_RADIUS):
                 self.index += 1
                 continue
             error = math.remainder(math.atan2(ty - y, tx - x) - yaw, math.tau)

@@ -11,7 +11,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from go1 import MOTORS
+from go1 import MOTORS, _slew
+from hospital_nav import MAX_FORWARD, MAX_YAW_RATE
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,11 +24,28 @@ HOME = np.array([.10, .9, -1.8, -.10, .9, -1.8] * 2)
 IMU_OFFSET = np.array([-.01592, -.06659, -.00617])
 KP = 35.
 DAMPING = .5
-# Joystick dead zone measured with this loaded robot. These are commands
-# to the network, not measured velocities or lower bounds on body speed.
-WALK_MIN = .31
-TURN_MIN = .93
+# The joystick policy can keep all feet planted at small inputs. Compensate
+# continuously from zero, then bound changes at the policy's own sample rate.
+WALK_BOOST = 5.
+TURN_BOOST = 2.5
 YAW_SCALE = 1.35
+ACCEL = .85       # m/s²
+BRAKE = 1.25      # m/s²
+YAW_ACCEL = 3.    # rad/s²
+
+
+def _response(x, boost):
+    """Monotone joystick curve on [0, 1], with no threshold or flat section."""
+    return x * (1. + boost) / (1. + boost * x)
+
+
+def joystick_target(forward, yaw_rate):
+    """Keep the original endpoints and fade out turning assistance in cruise."""
+    v = max(0., min(1., forward / MAX_FORWARD))
+    w = min(1., abs(yaw_rate) / MAX_YAW_RATE)
+    speed = MAX_FORWARD * _response(v, WALK_BOOST)
+    turn = MAX_YAW_RATE * YAW_SCALE * _response(w, TURN_BOOST * (1. - v)**2)
+    return speed, math.copysign(turn, yaw_rate)
 
 
 def load_network(path=WEIGHTS):
@@ -79,7 +97,8 @@ class PretrainedGait:
         self.metadata = dict(mode="pretrained", source="google-deepmind/mujoco_playground",
                              commit=COMMIT, file=WEIGHTS.relative_to(ROOT).as_posix(), sha256=SHA256,
                              engine="OpenCV DNN", policy_dt_s=POLICY_DT, kp=KP,
-                             damping=DAMPING, walk_min=WALK_MIN, turn_min=TURN_MIN,
+                             damping=DAMPING, walk_boost=WALK_BOOST, turn_boost=TURN_BOOST,
+                             accel_mps2=ACCEL, brake_mps2=BRAKE, yaw_accel_rad_s2=YAW_ACCEL,
                              yaw_scale=YAW_SCALE, motors=list(MOTORS), action_scale=.5, inferences=0)
         # Match the upstream servo and joint damping at release. The ward
         # model retains its masses, rotor inertias, contacts and torque limits.
@@ -96,17 +115,18 @@ class PretrainedGait:
                                self.last_action, (self.forward_cmd, 0., self.yaw_cmd)),
                               dtype=np.float32).reshape(1, 48)
 
-    def apply(self, forward_mps, yaw_rate_rad_s):
+    def apply(self, forward_mps, yaw_rate_rad_s, *, protective_stop=False):
         if not (math.isfinite(forward_mps) and math.isfinite(yaw_rate_rad_s)):
             raise ValueError("Go1 requires finite speed commands")
         if self.tick % self.stride == 0:
-            # The follower slows near each waypoint. A small nonzero command
-            # can leave all four feet planted indefinitely. Preserve true stops.
-            v = min(.40, forward_mps)
-            w = max(-.70, min(.70, yaw_rate_rad_s))
-            self.forward_cmd = max(WALK_MIN, v) if v > .06 else 0.
-            turn = TURN_MIN if not self.forward_cmd and abs(w) > .25 else 0.
-            self.yaw_cmd = math.copysign(max(turn, abs(w)*YAW_SCALE), w)
+            if protective_stop:
+                # A lost scan or unobserved lane must not incur ramp delay.
+                self.forward_cmd = self.yaw_cmd = 0.
+            else:
+                v, w = joystick_target(forward_mps, yaw_rate_rad_s)
+                rate = ACCEL if v > self.forward_cmd else BRAKE
+                self.forward_cmd = _slew(self.forward_cmd, v, rate * POLICY_DT)
+                self.yaw_cmd = _slew(self.yaw_cmd, w, YAW_ACCEL * POLICY_DT)
             self.last_action = predict(self.net, self.observation())
             self.targets = HOME + .5 * self.last_action
             self.metadata["inferences"] += 1

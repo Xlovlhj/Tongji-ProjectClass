@@ -417,7 +417,10 @@ class Session:
                         return
                 if tick%period==0:
                     command=nav.command(front.pose)
-                gait.apply(*command)
+                if self.policy is not None and nav.hold:
+                    gait.apply(0., 0., protective_stop=True)
+                else:
+                    gait.apply(*command)
                 mj.mj_step(m,d)
                 mj.mj_forward(m,d)
                 if self.gait_observer is not None:
@@ -430,9 +433,36 @@ class Session:
         raise MotionFailure('NAVIGATION_TIMEOUT')
 
 
-def run(args):
+def score_trace(session, stack):
+    """Independent scoring file. No values are returned to the controller."""
+    d = session.d
+    bottle = d.body("box_" + session.args.target)
+    tray = d.body("basket")
+    trunk = d.body("go1_trunk")
+    write_json(session.out / "initial_eval.json", dict(
+        evaluation_only=True, sim_s=float(d.time), target=session.args.target,
+        target_world_xyz_m=bottle.xpos.tolist(), target_world_quat_wxyz=bottle.xquat.tolist(),
+        target_world_yaw_rad=math.atan2(bottle.xmat[3], bottle.xmat[0])))
+    stream = stack.enter_context((session.out / "motion_eval.csv").open("w", encoding="utf8", newline=""))
+    writer = csv.writer(stream)
+    writer.writerow(["sim_s", "forward_cmd", "yaw_cmd", "vx", "wz", "true_x", "true_y",
+                     "bottle_tray_x", "bottle_tray_y", "bottle_tray_z", "bottle_tilt_rad"])
+    vx = d.sensor("local_speed").data
+    gyro = d.sensor("local_gyro").data
+
+    def observe(s):
+        rel = tray.xmat.reshape(3, 3).T @ (bottle.xpos - tray.xpos)
+        up = tray.xmat[2::3] @ bottle.xmat[2::3]
+        writer.writerow([round(d.time, 6), getattr(s.gait, "forward_cmd", None),
+                         getattr(s.gait, "yaw_cmd", None), vx[0], gyro[2], *trunk.xpos[:2],
+                         *rel, math.acos(max(-1., min(1., up)))])
+    return observe
+
+
+def run(args, *, out=None):
     cv2.setNumThreads(1)
-    out=new_run_directory(f'{args.seed}_{args.bed}',category='dual_camera')
+    if out is None:
+        out=new_run_directory(f'{args.seed}_{args.bed}',category='dual_camera')
     print(out,flush=True)
     start=time.monotonic()
     r=dict(run_id=out.name,seed=args.seed,bed=args.bed,handoff_only=args.handoff_only,
@@ -441,6 +471,8 @@ def run(args):
     try:
         with ExitStack() as stack:
             session=Session(args,out,r,stack)
+            if getattr(args, "score_trace", False):
+                session.gait_observer = score_trace(session, stack)
             session.load()
             if not args.handoff_only:
                 session.navigate()
@@ -457,7 +489,8 @@ def run(args):
         r.update(wall_s=round(time.monotonic()-start,3),sim_s=round(session.d.time,4) if session else 0.)
         write_json(out/'result.json',json.loads(json.dumps(r,default=lambda a:a.tolist())))
         print('PASS' if r['passed'] else r['failure'],r['sim_s'],'s',flush=True)
-    if r.get('frames'):
-        from dual_web import export
-        export(out,args.web,args.video)
+        # A simulation error can leave useful observations before a failed step.
+        if r.get('frames'):
+            from dual_web import export
+            export(out,args.web,args.video)
     return r
