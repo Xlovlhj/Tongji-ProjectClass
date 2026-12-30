@@ -7,7 +7,7 @@ const last=(list,t)=>{let a=0,b=list.length;while(a<b){let i=(a+b)>>1;if(list[i]
 
 
 const saved=JSON.parse($('data').textContent);
-const online=!saved, storageKey='ward-demo-speed-v1';
+const online=!saved, terminalOnly=online&&location.pathname==='/terminal', storageKey='ward-demo-speed-v1';
 let configuredGait='';
 const gaitName=mode=>mode==='pretrained'?'预训练步态':mode==='analytic'?'解析步态':'';
 function recordGait(record,live){
@@ -16,12 +16,11 @@ function recordGait(record,live){
     // Only historical recordings predate gait metadata. Live loading can precede policy startup.
     return gaitName(record.gait?.mode??(live?configuredGait:'analytic'))
 }
-function onlineNotice(record,live){
-    const replay=record&&!live?'回放 · '+recordGait(record,false)+'　/　':'';
-    const next=configuredGait?'新任务 · '+gaitName(configuredGait)+'　/　':'';
-    set('notice',replay+next+'每轮联网调用千问　·　仅供教学仿真，请勿输入个人信息')
+function onlineNotice(){
+    const gait=configuredGait?gaitName(configuredGait)+'　/　':'';
+    set('notice',gait+'选药会调用千问，可能产生费用　·　仅供教学仿真，请勿输入个人信息')
 }
-let r=null,q={},d={},g={},events={},maps=[],logs=[],stages=[],stage=-1,frame,lastMap;
+let r=null,q={},d={},g={},events={},maps=[],stages=[],stage=-1,frame,lastMap;
 let t=0,end=0,playing=false,running=false,loading=false,revision='',job=null,generation=0;
 let previous=0,speed=1,pending=null,writing=false,speedDelay,editing=false,formError=false;
 let zoomId='',lastPanel='',labelKey='',targetKey='',replayTime=-1;
@@ -70,8 +69,8 @@ function paintSpeed(){
     if(!editing)$('rate').value=speed.toFixed(2);
     $('slower').disabled=speed<=.1;
     $('faster').disabled=speed>=4;
-    set('speedName',running?'仿真倍速':'倍速');
-    $('speedBar').title=running?'调节本轮仿真，实际速度受计算能力限制':'用于回放及下一轮仿真'
+    set('speedName',online?'仿真倍速':'回放倍速');
+    $('speedBar').title=online?(running?'调节本轮仿真，实际速度受计算能力限制':'用于下一轮仿真'):'调节录像播放速度'
 }
 function chooseSpeed(raw,remote=false){
     if(raw===''||!Number.isFinite(Number(raw))){paintSpeed();return}
@@ -125,9 +124,9 @@ function busy(on){
     running=on;
     document.body.classList.toggle('running',on);
     for(const id of ['send','bed','item','orderInput'])$(id).disabled=on;
-    for(const id of ['play','minus','plus','seek','again'])$(id).disabled=on||!r?.frames?.length;
-    buttons.forEach((btn,i)=>btn.disabled=on||stages[i]==null);
-    $('send').querySelector('span').textContent=on?'执行中':'开始任务';
+    for(const id of ['play','minus','plus','seek','again'])$(id).disabled=online||!r?.frames?.length;
+    buttons.forEach((btn,i)=>btn.disabled=online||stages[i]==null);
+    $('send').querySelector('span').textContent=on?'执行中':'开始新任务';
     if(!on){pending=null;clearTimeout(speedDelay)}
     paintSpeed()
 }
@@ -139,19 +138,18 @@ function showPic(id,path){
     if(!path||pics[id]===path)return;
     pics[id]=path;
     const el=$(id);
-    el.onload=()=>{el.hidden=false;updateZoom(id)};
+    el.onload=()=>{if(pics[id]===path){el.hidden=false;updateZoom(id)}};
     el.onerror=()=>{if(pics[id]===path)delete pics[id]};
     el.src=photo(path)
 }
 
-function prepare(data,lines,on){
+function prepare(data,on){
     const fresh=!r||r.run_id!==data.run_id,ended=running&&!on;
-    if(online&&(fresh||ended))onlineNotice(data,on);
-    r=data;q=r.qwen;d=q.decision||{};g=r.grasp||{};logs=lines;
+    r=data;q=r.qwen;d=q.decision||{};g=r.grasp||{};
     end=r.sim_s;
     if(fresh||ended){
         pause();stage=-1;lastMap=null;frame=null;lastPanel='';labelKey='';targetKey='';
-        t=on||ended?end:(r.events.find(x=>x.name==='qwen')?.t??0)
+        t=online?end:0
     }
     if(on)t=end;
     events=Object.fromEntries(r.events.map(e=>[e.name,e.t]));
@@ -159,12 +157,13 @@ function prepare(data,lines,on){
     stages=[0,events.qwen,events.pregrasp,events.wrist_inspection,events.navigate,events.arrival];
     busy(on);
     set('order',q.instruction);$('order').title=q.instruction;
-    if(on)status('执行中','live');
-    else if(r.passed)status(r.handoff_only?'交接回放':'配送回放','replay');
+    if(on)status('实时仿真','live');
+    else if(!online)status('任务回放','replay');
+    else if(r.passed)status('配送完成','done');
     else status('任务中止','failed');
     $('details').disabled=!r.input;
     $('seek').max=end;
-    if(!on){
+    if(!online){
         $('ticks').replaceChildren();
         for(const s of stages.slice(1)){
             if(s==null||s>=end)continue;
@@ -174,7 +173,7 @@ function prepare(data,lines,on){
         }
     }
     if(r.frames.length)render();
-    else if(!on){error(r.failure||'没有可用的传感器画面');printLog(lines,'STDOUT')}
+    else if(!on)error(r.failure||'没有可用的传感器画面')
 }
 function panel(title,badge,metrics,note){
     const key=JSON.stringify([title,badge,metrics,note]);
@@ -192,7 +191,7 @@ function showTelemetry(k,n){
     if(k===0)panel('交接位扫描','UR5e',
       [['感知相机',2,'台'],['腕部深度','RGB-D'],['定位标记','ArUco']],
       '机器狗停稳后，机械臂先空手定位背筐，再转向药台。');
-    else if(k===1&&!d.slot)panel('视觉识别',running?'等待千问':'未通过',
+    else if(k===1&&!d.slot)panel('视觉识别',r.failure?'未通过':'等待千问',
       [['桌面候选',q.candidate_count??'—','件'],['输入','RGB'],['深度','RGB-D']],
       '深度图定位候选物。千问读取带编号的腕部图像和指令，选择目标。');
     else if(k===1)panel('视觉选药','RGB-D',
@@ -245,8 +244,8 @@ function selection(wasAsked){
     $('labels').replaceChildren();
     $('answers').replaceChildren();
     if(!reply){
-        const text=wasAsked?(running?'千问正在识别候选物…':q.status):'等待腕部相机拍摄药台';
-        set('choice',wasAsked?'图像与指令已提交':'等待选药');
+        const text=wasAsked?(r.failure?q.status||r.failure:'千问正在识别候选物…'):'等待腕部相机拍摄药台';
+        set('choice',wasAsked?(r.failure?'选药未通过，已停止抓取':'图像与指令已提交'):'等待选药');
         set('response',text);set('explain',text);
         const hint=document.createElement('div');
         hint.className='emptyReply';hint.textContent=text;$('labels').append(hint);
@@ -322,36 +321,71 @@ function drawMap(){
     updateZoom('chart')
 }
 base.onload=drawMap;
-let previousLog='';
-new ResizeObserver(()=>{$('terminal').scrollTop=$('terminal').scrollHeight}).observe($('terminal'));
-function printLog(lines,mode){
-    const text=lines.join('\n');
-    if(previousLog===text)return;
-    previousLog=text;
-    set('logmode',mode);
-    const term=$('terminal');
-    term.replaceChildren();
-    for(const line of lines.slice(-100)){
-        const row=document.createElement('div'),match=line.match(/^(\s*\d+\.?\d*)\s+(\S+)(.*)$/);
-        if(match){
-            const tm=document.createElement('span'),name=document.createElement('strong');
-            tm.textContent=match[1].trim().padStart(5,'0')+'  ';
-            name.textContent=match[2];
-            row.append(tm,name,match[3])
-        }else row.textContent=line.endsWith('/demo.html')?'✓  已生成离线回放 demo.html':line;
-        term.append(row)
-    }
-    term.scrollTop=term.scrollHeight;
-    set('history',text);
-    if($('consoleLog').open)$('history').scrollTop=$('history').scrollHeight
+let logOffset=0,follow=true,followPreview=true;
+const atBottom=el=>el.scrollHeight-el.scrollTop-el.clientHeight<8;
+const lastScroll=new WeakMap();
+function pin(el){
+    el.scrollTop=el.scrollHeight;
+    lastScroll.set(el,el.scrollTop)
 }
-function updateLog(){
-    if(logs.length&&(running||t>=end-.001)){printLog(logs,'STDOUT');return}
+function scrollOutput(){
+    if(followPreview&&!terminalOnly)pin($('terminal'));
+    if(follow&&$('consoleLog').open)pin($('history'))
+}
+// Delayed scroll events from previous writes and rewrapping are not user scrolls.
+function trackScroll(el,following){
+    const previous=lastScroll.get(el)??0;
+    lastScroll.set(el,el.scrollTop);
+    if(el.scrollTop<previous)return atBottom(el);
+    return following||atBottom(el)
+}
+const logLayout=new ResizeObserver(scrollOutput);
+logLayout.observe($('terminal'));logLayout.observe($('history'));
+window.addEventListener('resize',scrollOutput);
+$('terminal').onscroll=()=>{followPreview=trackScroll($('terminal'),followPreview)};
+function followOutput(on){
+    follow=on;
+    $('followLog').setAttribute('aria-pressed',String(on));
+    set('followLog',on?'跟随输出':'跳至最新');
+    if(on)scrollOutput()
+}
+$('followLog').onclick=()=>followOutput(!follow);
+$('history').onscroll=()=>{
+    if($('consoleLog').open&&follow!==trackScroll($('history'),follow))followOutput(!follow)
+};
+$('saveLog').onclick=()=>{
+    const a=document.createElement('a');
+    a.download=job+'.log';
+    a.href=URL.createObjectURL(new Blob([$('history').textContent],{type:'text/plain;charset=utf-8'}));
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+function writeOutput(text,reset=false){
+    const term=$('terminal'),history=$('history');
+    if(reset){term.replaceChildren();history.replaceChildren();followPreview=true}
+    if(text){
+        if(!terminalOnly)term.append(text);
+        history.append(text)
+    }
+    scrollOutput()
+}
+function syncOutput(p){
+    if(p.offset===0&&logOffset)writeOutput('',true);
+    if(p.lines.length)writeOutput(p.lines.join(''));
+    logOffset=p.offset+p.lines.length;
+    $('saveLog').disabled=!logOffset;
+    set('logmode',logOffset?logOffset+' 行':'');
+    set('logJob',p.job?p.order+'　·　'+p.job:'等待新任务');
+    set('logState',p.busy?'实时接收':p.error|| (p.exit_code!=null?'退出码 '+p.exit_code:''));
+    $('logState').classList.toggle('failed',!!p.error);
+    scrollOutput()
+}
+function replayEvents(){
     const lines=r.events.filter(e=>e.t<=t+.0001).map(e=>[e.t,e.t.toFixed(2)+'  '+e.name+'  '+(phases[e.name]||'')]);
     r.navigation.forEach((p,i)=>{
         if(i%20===0&&p.t<=t)lines.push([p.t,p.t.toFixed(2)+'  SLAM  A* #'+p.p+'  ·  '+p.dist.toFixed(2)+' m'])
     });
-    printLog(lines.sort((a,b)=>a[0]-b[0]).map(v=>v[1]),'EVENT LOG')
+    const text=lines.sort((a,b)=>a[0]-b[0]).map(v=>v[1]).join('\n');
+    if($('terminal').textContent!==text)writeOutput(text,true)
 }
 
 
@@ -370,12 +404,13 @@ function render(){
         })
     }
     set('time',timestamp(t));
+    set('liveTime',timestamp(t));
     set('duration',running?speed.toFixed(2)+'×':timestamp(end));
     $('seek').value=t;
     $('seek').style.setProperty('--pct',(100*t/(end||1))+'%');
     set('clock','T + '+t.toFixed(2)+' s');
     set('action',!running&&!r.passed&&t>=end?r.failure:phases[key]||key);
-    set('liveMessage',key==='qwen'&&!d.slot?'千问识别中':key==='arrival'?'正在保存':'实时仿真');
+    if(running)set('liveMessage',key==='qwen'&&!d.slot?'千问识别中':'仿真时间');
     if(!running&&t<end&&frame===f&&!changed&&replayTime===n?.t)return;
     replayTime=n?.t;frame=f;
     const m=last(maps,t);
@@ -383,7 +418,7 @@ function render(){
     document.querySelector('.screen').classList.toggle('mapping',!!m);
     set('feed',m?'腕部 · 选药回顾':'腕部相机');
     const selected=q.status==='OFFLINE_REPLAY'?'归档结果已确认':'千问已选中目标';
-    set('visionLabel',k===1?(d.slot?selected:'等待千问返回'):'UR5e  /  RGB-D');
+    set('visionLabel',k===1?(d.slot?selected:r.failure?'选药未通过':'等待千问返回'):'UR5e  /  RGB-D');
     const wrist=((k===1||m)&&(r.selected||r.input))||(key==='wrist_measurement'&&r.tray)||f.w;
     showPic('wrist',wrist);
     highlight(k===1&&!!d.slot);
@@ -395,25 +430,26 @@ function render(){
         }else drawMap()
     }else lastMap=null;
     selection(k>0);
-    updateLog();
+    if(!online)replayEvents();
     showTelemetry(k,n);
-    if(!running&&r.passed){
-        if(t>=end)status(r.handoff_only?'交接完成':'配送完成','live');
-        else status(playing?'回放中':'任务回放','replay')
+    if(!running){
+        if(t<end)status(playing?'回放中':'任务回放','replay');
+        else if(!r.passed)status('任务中止','failed');
+        else status(r.handoff_only?'交接完成':'配送完成','done')
     }
 }
 function pause(){
     playing=false;
     $('play').setAttribute('aria-label','播放');
     $('play').firstChild.firstChild.setAttribute('href','#i-play');
-    if(!running&&r?.passed&&t<end)status('任务回放','replay')
+    if(!online&&r&&t<end)status('任务回放','replay')
 }
 function jump(value){
-    if(!r||running||value==null)return;
+    if(online||!r||value==null)return;
     pause();t=Math.max(0,Math.min(end,value));frame=null;render()
 }
 function start(){
-    if(playing||running||!r?.frames?.length)return;
+    if(online||playing||!r?.frames?.length)return;
     if(t>=end)t=0;
     playing=true;previous=performance.now();
     $('play').setAttribute('aria-label','暂停');
@@ -438,7 +474,7 @@ $('plus').onclick=()=>jump(t+5);
 document.addEventListener('keydown',e=>{
     if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.key==='1'){chooseSpeed(1);return}
-    if(!r||running)return;
+    if(online||!r)return;
     if(e.code==='Space'){e.preventDefault();$('play').click()}
     else if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();jump(t+(e.code==='ArrowLeft'?-5:5))}
 });
@@ -459,14 +495,19 @@ for(const box of document.querySelectorAll('[data-show]')){
     }
 }
 for(const dlg of document.querySelectorAll('dialog')){
-    dlg.querySelector('button').onclick=()=>dlg.close();
+    dlg.querySelector('.dismiss, #shut, #close').onclick=()=>dlg.close();
     dlg.addEventListener('click',e=>{
-        if(e.target!==dlg)return;
+        if(e.target!==dlg||terminalOnly)return;
         const b=dlg.getBoundingClientRect();
         if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()
     })
 }
-$('openLog').onclick=()=>{$('consoleLog').showModal();$('history').scrollTop=$('history').scrollHeight};
+$('openLog').onclick=()=>{$('consoleLog').showModal();followOutput(true)};
+$('popLog').onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const win=window.open('/terminal','wardTerminal','popup,width=920,height=640');
+    if(win){e.preventDefault();win.focus()}
+};
 $('help').onclick=()=>{if(!running)pause();$('guide').showModal()};
 $('full').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -481,22 +522,51 @@ function syncForm(){
     if(/[一1]/.test(v))$('bed').selectedIndex=0;
     else if(/[二2]/.test(v))$('bed').selectedIndex=1
 }
-function clearRun(){
-    onlineNotice(null,true);
-    pause();r=null;stage=-1;lastMap=null;frame=null;revision='';stages=[];
+function clearRun(id,order){
+    job=id;logOffset=0;followOutput(true);writeOutput('',true);
+    set('logmode','');$('saveLog').disabled=true;
+    if(terminalOnly)return;
+    for(const dlg of [$('zoom'),$('modal')])if(dlg.open)dlg.close();
+    pause();r=null;stage=-1;lastMap=null;frame=null;revision='';stages=[];labelKey='';
+    base.removeAttribute('src');zoomIdCache='';
     document.querySelector('.screen').classList.remove('mapping');
     for(const id of ['topView','wrist','dog','chart','mapHint']){
-        $(id).hidden=true;delete pics[id]
+        $(id).hidden=true;delete pics[id];
+        $(id).removeAttribute('src')
     }
     $('target').setAttribute('hidden','');
     $('waiting').hidden=false;$('details').disabled=true;
     $('labels').replaceChildren();$('metrics').replaceChildren();
-    buttons.forEach((b,i)=>{b.disabled=true;b.classList.remove('active','passed');b.firstChild.textContent=i+1});
-    set('order',$('orderInput').value);set('response','等待腕部拍摄药台。');set('model','待调用');set('action','准备场景');
+    buttons.forEach((b,i)=>{b.disabled=true;b.classList.remove('active','passed');b.removeAttribute('aria-current');b.firstChild.textContent=i+1});
+    set('order',order||'等待配送指令');$('order').title=order||'';
+    set('response','等待腕部拍摄药台。');set('model','待调用');set('action',job?'准备场景':'等待场景加载');
     set('choice','等待选药');set('latency','');set('liveMessage','正在初始化');
-    set('focus','准备场景');set('desc','');set('badge','');set('time','00:00.0');
-    set('clock','UR5e');set('feed','腕部相机');set('duration',speed.toFixed(2)+'×');
-    $('seek').value=0;status('执行中','live')
+    set('focus',job?'准备场景':'任务状态');set('desc','');set('badge','');set('liveTime','00:00.0');
+    set('clock','');set('feed','腕部相机');set('visionLabel','UR5e');
+    status(job?'启动中':'待命',job?'live':'idle')
+}
+function recording(p){
+    const hasRecording=p.video||p.replay;
+    $('liveTime').hidden=!r;
+    $('runId').hidden=!p.job;set('runId',p.job||'');
+    $('capture').classList.toggle('recording',p.busy&&!p.saving);
+    for(const id of ['video','replay']){
+        $(id).hidden=!p[id];
+        if(p[id])$(id).href='/'+id+'/'+p.job;
+        else $(id).removeAttribute('href')
+    }
+    if(p.saving){
+        status('保存中','saving');
+        set('recStatus','正在保存');set('liveMessage','生成本轮录像');
+        $('send').querySelector('span').textContent='保存中'
+    }else if(p.busy){
+        set('recStatus',r?'录制中':'准备录制')
+    }else if(p.job){
+        set('recStatus',p.video?'录像已保存':hasRecording?'仅保存了网页回放':'未生成录像');
+        set('liveMessage',r?'仿真用时':'请查看终端')
+    }else{
+        set('recStatus','自动录制');set('liveMessage','每次提交都会重新运行仿真')
+    }
 }
 let pollTimer;
 async function poll(){
@@ -504,39 +574,41 @@ async function poll(){
     const token=generation,began=performance.now();
     let delay;
     try{
-        const res=await fetch('/pulse?since='+encodeURIComponent(revision),{cache:'no-store',signal:AbortSignal.timeout(9000)});
+        const query=new URLSearchParams({since:revision,job:job||'',offset:logOffset});
+        const res=await fetch((terminalOnly?'/terminal/output?':'/pulse?')+query,{cache:'no-store',signal:AbortSignal.timeout(9000)});
         if(!res.ok)throw Error();
         const p=await res.json();
         if(token!==generation)return;
+        link(true);
+        if(p.job!==job){
+            clearRun(p.job,p.order);pending=null;
+            if(p.busy&&!terminalOnly)chooseSpeed(p.rate,true)
+        }
+        syncOutput(p);
+        if(terminalOnly){delay=p.busy?180:800;return}
         if(p.configured_gait&&p.configured_gait!==configuredGait){
             configuredGait=p.configured_gait;
-            onlineNotice(r,running)
-        }
-        link(true);
-        if(p.busy&&p.job!==job){
-            clearRun();job=p.job;pending=null;chooseSpeed(p.rate,true)
+            onlineNotice()
         }
         if(p.busy&&pending===null&&!writing&&!editing&&speed!==p.rate&&began>rateSentAt)chooseSpeed(p.rate,true);
-        if(!p.busy)job=null;
-        if(p.error||p.busy||!formError)error(p.error);
-        if(p.unchanged){
-            if(p.busy)printLog(p.lines,'STDOUT');
-            return
-        }
+        if(p.busy||!formError)error(p.error);
+        if(p.unchanged)return;
         if(p.record){
-            prepare(p.record,p.lines,p.busy);
+            prepare(p.record,p.busy);
             revision=p.revision
         }else{
             busy(p.busy);
-            if(!p.busy&&p.error)status('任务中止','failed');
-            printLog(p.lines.length?p.lines:['服务已就绪 · 请选择目标和床位'],'STDOUT')
+            if(!p.busy&&p.error){
+                status('任务中止','failed');set('action','任务中止');set('focus','任务中止');set('desc',p.error)
+            }
         }
+        recording(p)
     }catch(e){
         if(token!==generation)return;
         link(false);delay=900;
         error('连接中断，正在重新连接仿真服务。')
     }finally{
-        if(token===generation)pollTimer=setTimeout(poll,delay??(running?Math.max(12,87-(performance.now()-began)):2000))
+        if(token===generation)pollTimer=setTimeout(poll,delay??(running?Math.max(12,87-(performance.now()-began)):1000))
     }
 }
 let rateSentAt=0;
@@ -555,18 +627,30 @@ $('planner').onsubmit=async e=>{
               body:JSON.stringify({instruction:$('orderInput').value.trim(),rate:speed})});
         const p=await res.json();
         if(!res.ok){busy(false);formError=true;error(p.error||'指令提交失败');return}
-        clearRun();job=p.job;printLog(['启动 MuJoCo · UR5e / Go1'],'STDOUT');
+        clearRun(p.job,$('orderInput').value.trim());
+        recording({...p,busy:true});
         if(pending!==null)pushRate()
     }catch{
         busy(false);formError=true;error('未收到启动确认，正在核对任务状态。')
     }finally{loading=false;poll()}
 };
-if(online){
+if(terminalOnly){
+    document.title='任务终端 · 病房配送';
+    document.body.classList.add('detached');
+    $('consoleLog').show();poll()
+}else if(online){
     $('planner').hidden=false;
-    onlineNotice(null,false);
+    $('capture').hidden=false;$('popLog').hidden=false;
+    document.querySelector('.timeline').hidden=true;
+    onlineNotice();
     busy(false);poll()
 }else{
     link(true);
+    document.title='离线回放 · '+saved.qwen.instruction;
+    set('terminalTitle','事件摘要');set('historyTitle','事件摘要');
+    set('logSource','按录像进度显示任务阶段与导航摘要');set('logJob',saved.run_id);
+    $('saveLog').hidden=true;$('followLog').hidden=true;
+    for(const id of ['history','terminal'])$(id).dataset.empty='等待第一个任务事件';
     set('notice','离线回放　·　'+recordGait(saved,false)+'　·　时间轴基于仿真时钟　·　仅供教学');
-    prepare(saved,[],false)
+    prepare(saved,false)
 }
