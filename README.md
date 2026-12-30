@@ -2,7 +2,7 @@
 
 **D2 组 · 机器人智能控制 · MuJoCo 仿真**　|　`project3`　|　2026 年 12 月 30 日
 
-[运行指南](GUIDE.md) · [双狗演示](GUIDE.md#双狗协同调度床边卸药与返航) · [单狗十轮数据](output/dual_benchmark/20261229T071442_413410Z_D2_ten/汇总分析/09_附录B单狗十轮记录.csv) · [实验日志](logs/lab_journal/README.md)
+[运行指南](GUIDE.md) · [双狗演示](GUIDE.md#双狗协同调度床边卸药与返航) · [单狗十轮数据](output/dual_benchmark/20261229T071442_413410Z_D2_ten/汇总分析/09_附录B单狗十轮记录.csv) · [实验日志](logs/lab_journal/README.md) · [本次提交明细](logs/lab_journal/r2026-12-30_project3-github.md)
 
 　　A 正在药房装药，B 又收到一张送往另一间病房的订单。两只 Go1 可以同时行走，却不能在同一条 S 弯里迎面相遇。系统让 B 在入口候停，等 A 完全驶离后放行。到床后，机械臂把药瓶放上床头柜，两只机器狗再按通行顺序返回各自的待命位。
 
