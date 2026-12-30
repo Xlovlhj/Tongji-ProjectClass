@@ -16,7 +16,7 @@
 
 ## 逐轮结果
 
-[101 编号图](../../output/handoff/20261218T020150_971571Z_normal_green_101/qwen_input.jpg) · [4601 编号图](../../output/handoff/20261218T020310_920061Z_normal_red_4601/qwen_input.jpg) · [68 原始斜视图](../../output/handoff/20261218T020340_099544Z_normal_green_68/sorting_fixed.png) · [顶视定位](../../output/handoff/20261218T020340_099544Z_normal_green_68/pickup_detection.png) · [取走后桌面](../../output/handoff/20261218T020340_099544Z_normal_green_68/pickup_after.png) · [到床画面](../../output/delivery/20261218T020228_446760Z_normal_blue_BED_01_4601/bedside.jpg) · [抓取视频](../../output/handoff/20261218T020340_099544Z_normal_green_68/handoff.mp4) · [逐轮数据](../../output/vision/fixed_camera_20261218/trials.csv) · [课程项目书](../../6945340.pdf#page=5)
+[101 编号图](../../output/handoff/20261218T020150_971571Z_normal_green_101/qwen_input.jpg) · [4601 编号图](../../output/handoff/20261218T020310_920061Z_normal_red_4601/qwen_input.jpg) · [68 原始斜视图](../../output/handoff/20261218T020340_099544Z_normal_green_68/sorting_fixed.png) · [顶视定位](../../output/handoff/20261218T020340_099544Z_normal_green_68/pickup_detection.png) · [取走后桌面](../../output/handoff/20261218T020340_099544Z_normal_green_68/pickup_after.png) · [到床画面](../../output/delivery/20261218T020228_446760Z_normal_blue_BED_01_4601/bedside.jpg) · [抓取视频](../../output/handoff/20261218T020340_099544Z_normal_green_68/handoff.mp4) · [逐轮数据](../../output/vision/fixed_camera_20261218/trials.csv) · [课程项目书](../../doc/6945340.pdf#page=5)
 
 | 范围 | 种子 | 指令 | 千问编号 | 目标最大抬升 | 验收 |
 | --- | ---: | --- | ---: | ---: | --- |
