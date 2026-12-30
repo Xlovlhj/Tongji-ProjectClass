@@ -1,0 +1,102 @@
+{
+  "seed": 101,
+  "cargo": "green",
+  "sample_dt_s": 0.02,
+  "warmup_s": 1.0,
+  "mujoco": "3.17.0",
+  "opencv": "5.1.0",
+  "legacy": {
+    "cmd_v_mps": {
+      "max_step": 0.4,
+      "mean_step": 0.002,
+      "sd_step": 0.025325252635514457,
+      "min_step": 0.0,
+      "mean_without_largest": 0.0010025062656641604
+    },
+    "cmd_w_radps": {
+      "max_step": 0.93,
+      "mean_step": 0.0046500000000000005,
+      "sd_step": 0.05651938252939219,
+      "min_step": 0.0,
+      "mean_without_largest": 0.0023308270676691734
+    },
+    "vx_mps": {
+      "max_step": 0.10178187482662393,
+      "mean_step": 0.005377713801272371,
+      "sd_step": 0.010660352992525135,
+      "min_step": 1.3442700174452608e-05,
+      "mean_without_largest": 0.005136099362612341
+    },
+    "wz_radps": {
+      "max_step": 0.5719103794352689,
+      "mean_step": 0.018923124814607097,
+      "sd_step": 0.043517280868531585,
+      "min_step": 1.8496934210958816e-07,
+      "mean_without_largest": 0.01753719184563301
+    },
+    "braking_displacement_m": 0.009088310139216606,
+    "braking_rotation_rad": 0.057427591723742344
+  },
+  "gait": {
+    "mode": "pretrained",
+    "source": "google-deepmind/mujoco_playground",
+    "commit": "d59156e099a8785dd58fbce2e25a6ee1f7b5800c",
+    "file": "robots/go1_policy/go1_policy.onnx",
+    "sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2",
+    "engine": "OpenCV DNN",
+    "policy_dt_s": 0.02,
+    "kp": 35.0,
+    "damping": 0.5,
+    "walk_min": 0.31,
+    "turn_min": 0.93,
+    "yaw_scale": 1.35,
+    "motors": [
+      "go1_FR_hip",
+      "go1_FR_thigh",
+      "go1_FR_calf",
+      "go1_FL_hip",
+      "go1_FL_thigh",
+      "go1_FL_calf",
+      "go1_RR_hip",
+      "go1_RR_thigh",
+      "go1_RR_calf",
+      "go1_RL_hip",
+      "go1_RL_thigh",
+      "go1_RL_calf"
+    ],
+    "action_scale": 0.5,
+    "inferences": 451
+  },
+  "ramp": {
+    "cmd_v_mps": {
+      "max_step": 0.4,
+      "mean_step": 0.002,
+      "sd_step": 0.025325252635514457,
+      "min_step": 0.0,
+      "mean_without_largest": 0.0010025062656641604
+    },
+    "cmd_w_radps": {
+      "max_step": 0.93,
+      "mean_step": 0.0046500000000000005,
+      "sd_step": 0.05651938252939219,
+      "min_step": 0.0,
+      "mean_without_largest": 0.0023308270676691734
+    },
+    "vx_mps": {
+      "max_step": 0.10178187482662393,
+      "mean_step": 0.005377713801272371,
+      "sd_step": 0.010660352992525135,
+      "min_step": 1.3442700174452608e-05,
+      "mean_without_largest": 0.005136099362612341
+    },
+    "wz_radps": {
+      "max_step": 0.5719103794352689,
+      "mean_step": 0.018923124814607097,
+      "sd_step": 0.043517280868531585,
+      "min_step": 1.8496934210958816e-07,
+      "mean_without_largest": 0.01753719184563301
+    },
+    "braking_displacement_m": 0.009088310139216606,
+    "braking_rotation_rad": 0.057427591723742344
+  }
+}

@@ -17,7 +17,9 @@ def verify(job):
     folder = BASE / job
     record = json.loads((folder / "result.json").read_text(encoding="utf8"))
     assert record["run_id"] == job and (folder / "demo.html").stat().st_size
-    logs = [(folder / name).read_bytes() for name in ("terminal.log", "preview.txt", "window.txt")]
+    # Always compare three files from the same capture, with identical path masking.
+    source = folder if (folder / "terminal.log").is_file() else folder / "public"
+    logs = [(source / name).read_bytes() for name in ("terminal.log", "preview.txt", "window.txt")]
     assert logs[0] == logs[1] == logs[2] and job.encode() in logs[0]
     clip = cv2.VideoCapture(str(folder / "dual.mp4"))
     try:
