@@ -36,7 +36,7 @@ def parse_order(text):
     return keys[0], "BED_0"+bed
 
 
-def request_once(jpeg, instruction, key, model=MODEL):
+def request_once(jpeg, instruction, key, model=MODEL, *, trace=None, prompt=PROMPT):
     if model not in MODELS:
         raise Refusal("QWEN_UNKNOWN_MODEL")
     if not key or not key.isascii() or not key.isprintable():
@@ -46,7 +46,7 @@ def request_once(jpeg, instruction, key, model=MODEL):
                "response_format": {"type": "json_object"},
                "messages": [{"role": "user", "content": [
                    {"type": "image_url", "image_url": {"url": url}},
-                   {"type": "text", "text": PROMPT+instruction}]}]}
+                   {"type": "text", "text": prompt+instruction}]}]}
     # HTTPSConnection does not follow redirects. Do not log exception bodies.
     conn = http.client.HTTPSConnection(HOST, timeout=18)
     try:
@@ -54,10 +54,21 @@ def request_once(jpeg, instruction, key, model=MODEL):
                      json.dumps(payload).encode(), {"Content-Type": "application/json",
                                                     "Authorization": "Bearer "+key})
         res = conn.getresponse()
+        if trace is not None:
+            trace["http_status"] = res.status
         if res.status != 200:
             raise Refusal(f"QWEN_HTTP_{res.status}")
         data = json.loads(res.read(65536))
         choice = data["choices"][0]
+        if trace is not None:
+            # Only the diagnostic replay needs model text. Never copy HTTP headers
+            # or an error response into the log, even if the API returns one.
+            usage = data.get("usage") or {}
+            trace.update(request_id=data.get("id"), response_model=data.get("model"),
+                         finish_reason=choice.get("finish_reason"),
+                         raw_reply=(choice.get("message") or {}).get("content"),
+                         usage={k: usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+                                if isinstance(usage, dict) and type(usage.get(k)) is int})
         if choice["finish_reason"] != "stop":
             raise Refusal("QWEN_INCOMPLETE")
         reply = json.loads(choice["message"]["content"])
@@ -80,6 +91,20 @@ def normalize_items(reply):
     return reply
 
 
+def selection_issues(reply):
+    """Report all failed checks after schema, length and order validation."""
+    slot, items, target = reply["slot"], reply["items"], reply["medicine"]
+    issues = []
+    if not 1 <= slot <= len(items):
+        issues.append("slot_out_of_range")
+    elif items[slot-1] != target:
+        issues.append("slot_label_mismatch")
+    count = items.count(target)
+    if count != 1:
+        issues.append("target_missing" if count == 0 else "target_multiple")
+    return issues
+
+
 def validate(reply, ordered, target, bed):
     if (type(reply) is not dict or set(reply) != {"slot","bed","medicine","items"}
             or type(reply["slot"]) is not int or type(reply["bed"]) is not int
@@ -89,11 +114,9 @@ def validate(reply, ordered, target, bed):
         raise Refusal("QWEN_FORMAT")
     if reply["medicine"] != NAMES[target] or reply["bed"] != int(bed[-1]):
         raise Refusal("QWEN_ORDER_MISMATCH")
-    slot = reply["slot"]
-    if (not 1 <= slot <= len(ordered) or reply["items"].count(reply["medicine"]) != 1
-            or reply["items"][slot-1] != reply["medicine"]):
+    if selection_issues(reply):
         raise Refusal("QWEN_UNCERTAIN")
-    return ordered[slot-1]
+    return ordered[reply["slot"]-1]
 
 
 class Selector:
@@ -166,6 +189,10 @@ class Selector:
             return chosen
         except Refusal as error:
             self.status = str(error)
+            if self.status == "QWEN_UNCERTAIN":
+                # Only keep schema-checked fields. Downstream consumers rely on
+                # "decision" being absent when the arm must not move.
+                self.info.update(rejected_reply=reply, issues=selection_issues(reply))
             print(f"未抓取：{self.status}（不会切换为按颜色选药）", flush=True)
             return None
         finally:
